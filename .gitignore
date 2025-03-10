@@ -1,0 +1,13 @@
+# Ignore environment files
+**/.env
+
+# Ignore dependencies
+**/node_modules/
+**/venv/
+**/dist/
+**/build/
+
+# Ignore logs
+logs/
+*.log
+
