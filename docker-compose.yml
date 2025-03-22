@@ -26,6 +26,7 @@ services:
       - "10000:5000"
     environment:
       ENV: development
+      DOCKER_RUN: True
       DATABASE_URL: postgresql://postgres:password@db:5432/auth_db
     depends_on:
       db:
