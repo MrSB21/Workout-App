@@ -1,1 +1,1 @@
-from .example import Example
+from .Token import Token
