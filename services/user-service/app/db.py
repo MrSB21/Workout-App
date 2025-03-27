@@ -29,7 +29,7 @@ if not is_in_docker:
 #     else f'postgresql://{os.getenv('DB_USERNAME')}:{os.getenv('DB_PASSWORD')}@localhost:5432/{os.getenv('DB_NAME')}'
 # )
 
-DATABASE_URL = 'postgresql://postgres:rmuser@192.168.1.100:5432:5432/userDB'
+DATABASE_URL = "postgresql://postgres:rmuser@localhost:5432/userdb"
 engine = create_engine(DATABASE_URL)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
