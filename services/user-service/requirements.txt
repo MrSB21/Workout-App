@@ -1,0 +1,6 @@
+flask==2.3.2
+flask-sqlalchemy==3.1.1
+python-dotenv==1.0.0
+psycopg2==2.9.6  # For PostgreSQL
+flask-migrate==4.0.5    # For database migrations
+
