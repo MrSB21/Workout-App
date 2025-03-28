@@ -4,7 +4,7 @@ import './index.css'
 import App from './App.jsx'
 import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 import Login from './pages/auth/login.jsx'
-import { RegisterPage } from './pages/auth/register.jsx'
+import { RegisterPage } from './pages/auth/register.js'
 
 
 const router = createBrowserRouter([
