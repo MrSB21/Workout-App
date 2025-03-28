@@ -1,14 +1,12 @@
-import { ReactElement } from 'react'
-import './App.css'
+import { ReactElement } from 'react';
+import './App.css';
 
-function App({children}: {children: ReactElement}) {
+function App({ children }: { children: ReactElement }) {
   return (
     <>
-      <div>
-        hello world!
-      </div>
+      <div>hello world!</div>
     </>
-  )
+  );
 }
 
-export default App
+export default App;
