@@ -1,27 +1,42 @@
-import { Children, StrictMode } from 'react';
+import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import './index.css';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
-import Login from './pages/auth/login.jsx';
-import { RegisterPage } from './pages/auth/register.js';
-import App from './App';
-import { ThemeProvider } from './components/theme-provider';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 
+import App from './App';
+import Login from './pages/auth/login';
+import { RegisterPage } from './pages/auth/register';
+import { ThemeProvider } from './components/theme-provider';
+import './index.css';
+
+// ✅ Create TanStack Query Client
+const queryClient = new QueryClient();
+
+// ✅ Define Routes
 const router = createBrowserRouter([
+  {
+    path: '/',
+    element: <App />,
+  },
   {
     path: '/auth/login',
     element: <Login />,
   },
   {
-    path: 'auth/register',
+    path: '/auth/register',
     element: <RegisterPage />,
   },
 ]);
 
-createRoot(document.getElementById('root')).render(
-  <ThemeProvider storageKey="vite-ui-theme">
-    <StrictMode>
-      <RouterProvider router={router} />
-    </StrictMode>
-  </ThemeProvider>
+// ✅ Render Application
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <QueryClientProvider client={queryClient}>
+      <ThemeProvider storageKey="vite-ui-theme">
+        <RouterProvider router={router} />
+      </ThemeProvider>
+      <ReactQueryDevtools initialIsOpen={false} />
+    </QueryClientProvider>
+  </StrictMode>
 );
