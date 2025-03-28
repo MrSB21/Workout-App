@@ -26,7 +26,7 @@ if not is_in_docker:
 # Correctly reference the Docker database service
 DATABASE_URL = os.getenv('DATABASE_URL', 
     'postgresql://postgres:password@db:5432/auth_db' if is_in_docker 
-    else f'postgresql://{os.getenv('DB_USERNAME')}:{os.getenv('DB_PASSWORD')}@localhost:5432/{os.getenv('DB_NAME')}'
+    else f"postgresql://{os.getenv('DB_USERNAME')}:{os.getenv('DB_PASSWORD')}@localhost:5432/{os.getenv('DB_NAME')}"
 )
 engine = create_engine(DATABASE_URL)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
