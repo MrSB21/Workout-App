@@ -1,85 +1,32 @@
-import React, { useEffect, useState } from 'react';
+import { GalleryVerticalEnd } from "lucide-react"
 
-const Login = () => {
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
+import { LoginForm } from "@/components/login-form"
 
-
-    useEffect(() => {
-        console.log('here i am');
-        
-    },[])
-
-    const handleSubmit = (e) => {
-        e.preventDefault();
-        // handle login logic here
-        console.log('Logging in with:', { email, password });
-    };
-
-    return (
-        <div style={styles.container}>
-            <h2>Login</h2>
-            <form onSubmit={handleSubmit} style={styles.form}>
-                <div style={styles.formGroup}>
-                    <label style={styles.label}>Email:</label>
-                    <input
-                        type="email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        style={styles.input}
-                        required
-                    />
-                </div>
-                <div style={styles.formGroup}>
-                    <label style={styles.label}>Password:</label>
-                    <input
-                        type="password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        style={styles.input}
-                        required
-                    />
-                </div>
-                <button type="submit" style={styles.button}>Login</button>
-            </form>
+export default function LoginPage() {
+  return (
+    <div className="grid min-h-svh lg:grid-cols-2">
+      <div className="flex flex-col gap-4 p-6 md:p-10">
+        <div className="flex justify-center gap-2 md:justify-start">
+          <a href="#" className="flex items-center gap-2 font-medium">
+            <div className="flex h-6 w-6 items-center justify-center rounded-md bg-primary text-primary-foreground">
+              <GalleryVerticalEnd className="size-4" />
+            </div>
+            Acme Inc.
+          </a>
         </div>
-    );
-};
-
-const styles = {
-    container: {
-        maxWidth: 400,
-        margin: '50px auto',
-        padding: 20,
-        border: '1px solid #ccc',
-        borderRadius: 5,
-        textAlign: 'center'
-    },
-    form: {
-        display: 'flex',
-        flexDirection: 'column'
-    },
-    formGroup: {
-        marginBottom: 15,
-        textAlign: 'left'
-    },
-    label: {
-        display: 'block',
-        marginBottom: 5
-    },
-    input: {
-        width: '100%',
-        padding: 8,
-        boxSizing: 'border-box'
-    },
-    button: {
-        padding: 10,
-        backgroundColor: '#28a745',
-        color: '#fff',
-        border: 'none',
-        borderRadius: 3,
-        cursor: 'pointer'
-    }
-};
-
-export default Login;
+        <div className="flex flex-1 items-center justify-center">
+          <div className="w-full max-w-xs">
+            <LoginForm />
+          </div>
+        </div>
+      </div>
+      <div className="relative hidden bg-muted lg:block">
+        <img
+          src="/placeholder.svg"
+          alt="Image"
+          className="absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale"
+        />
+      </div>
+    </div>
+  )
+}

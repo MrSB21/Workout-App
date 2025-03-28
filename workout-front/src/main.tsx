@@ -1,17 +1,14 @@
-import { StrictMode } from 'react'
+import { Children, StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
-import App from './App.jsx'
 import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 import Login from './pages/auth/login.jsx'
 import { RegisterPage } from './pages/auth/register.js'
+import App from './App'
+import { ThemeProvider } from './components/theme-provider'
 
 
 const router = createBrowserRouter([
-  {
-    path: '/',
-    element: <App/>
-  },
   {
     path: '/auth/login',
     element: <Login />
@@ -23,7 +20,9 @@ const router = createBrowserRouter([
 ])
 
 createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <RouterProvider router={router} />
-  </StrictMode>,
+  <ThemeProvider storageKey="vite-ui-theme">
+    <StrictMode>
+      <RouterProvider router={router} />
+    </StrictMode>
+  </ThemeProvider>
 )
