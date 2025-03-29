@@ -1,22 +1,39 @@
-FROM node:20-alpine AS development-dependencies-env
-COPY . /app
+# Build Stage
+FROM node:20-alpine AS builder
+
 WORKDIR /app
+
+# Copy package files for caching
+COPY package.json package-lock.json* ./
+
+# Install dependencies with cache optimization
 RUN npm ci
 
-FROM node:20-alpine AS production-dependencies-env
-COPY ./package.json package-lock.json /app/
-WORKDIR /app
-RUN npm ci --omit=dev
+# Copy the rest of the application
+COPY . .
 
-FROM node:20-alpine AS build-env
-COPY . /app/
-COPY --from=development-dependencies-env /app/node_modules /app/node_modules
-WORKDIR /app
+# Build the application
 RUN npm run build
 
-FROM node:20-alpine
-COPY ./package.json package-lock.json /app/
-COPY --from=production-dependencies-env /app/node_modules /app/node_modules
-COPY --from=build-env /app/build /app/build
+# Production Stage
+FROM node:20-alpine AS production
+
 WORKDIR /app
-CMD ["npm", "run", "start"]
+
+# Copy package files
+COPY package.json package-lock.json* ./
+
+# Install only production dependencies
+RUN npm ci --only=production
+
+# Copy built application from builder stage
+COPY --from=builder /app/.next ./.next
+COPY --from=builder /app/public ./public
+COPY --from=builder /app/next.config.js ./next.config.js
+
+# Expose the port the app will run on
+EXPOSE 3000
+
+# Command to run the application
+CMD ["npm", "start"]
+
