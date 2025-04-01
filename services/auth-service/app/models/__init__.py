@@ -1,1 +1,2 @@
-from .Token import Token
+# app/models/__init__.py
+from .user import UserModel
