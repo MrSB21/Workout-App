@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 
 import App from './App';
-import Login from './pages/auth/login';
+import { LoginPage } from './pages/auth/login';
 import { RegisterPage } from './pages/auth/register';
 import { ThemeProvider } from './components/theme-provider';
 import './index.css';
@@ -21,7 +21,7 @@ const router = createBrowserRouter([
   },
   {
     path: '/auth/login',
-    element: <Login />,
+    element: <LoginPage />,
   },
   {
     path: '/auth/register',
