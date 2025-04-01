@@ -1,39 +1,40 @@
-# Build Stage
-FROM node:20-alpine AS builder
+# FROM node:20.11.1-alpine3.19 AS build
 
+# WORKDIR /app
+
+# COPY package*.json ./
+
+# RUN npm install
+
+# COPY . .
+
+# RUN npm run build
+
+# FROM nginx:1.25.4-alpine3.18
+
+# COPY ./nginx.conf /etc/nginx/conf.d/default.conf
+# COPY --from=build /app/dist /var/www/html/
+
+# EXPOSE 3000
+
+# ENTRYPOINT ["nginx", "-g", "daemon off;"]
+
+
+# Use a Node.js base image for development
+FROM node:20-alpine
+
+# Set the working directory
 WORKDIR /app
 
-# Copy package files for caching
-COPY package.json package-lock.json* ./
-
-# Install dependencies with cache optimization
+# Copy package files and install dependencies
+COPY package.json package-lock.json ./
 RUN npm ci
 
 # Copy the rest of the application
 COPY . .
 
-# Build the application
-RUN npm run build
+# Expose the port Vite runs on (default is 5173)
+EXPOSE 5173
 
-# Production Stage
-FROM node:20-alpine AS production
-
-WORKDIR /app
-
-# Copy package files
-COPY package.json package-lock.json* ./
-
-# Install only production dependencies
-RUN npm ci --only=production
-
-# Copy built application from builder stage
-COPY --from=builder /app/.next ./.next
-COPY --from=builder /app/public ./public
-COPY --from=builder /app/next.config.js ./next.config.js
-
-# Expose the port the app will run on
-EXPOSE 3000
-
-# Command to run the application
-CMD ["npm", "start"]
-
+# Command to start the Vite development server
+CMD ["npm", "run", "dev"]
