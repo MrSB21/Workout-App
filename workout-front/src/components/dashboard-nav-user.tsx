@@ -1,6 +1,5 @@
-import { Avatar, AvatarFallback } from '@radix-ui/react-avatar';
 import { SidebarMenu, SidebarMenuItem } from '@/components/ui/sidebar';
-import { LogOut } from 'lucide-react';
+import { LogOut, UserCircle } from 'lucide-react';
 import { Button } from './ui/button';
 
 function DashboardNavUser() {
@@ -8,11 +7,10 @@ function DashboardNavUser() {
     <div className="">
       <SidebarMenu>
         <SidebarMenuItem className="flex items-center gap-3">
-          <Avatar className="h-8 w-8 rounded-lg grayscale">
-            {/* if we had user image we can use avatar */}
-            {/* <AvatarImage src={user.avatar} alt={user.name} /> */}
+          {/* <Avatar className="h-8 w-8 rounded-lg grayscale">
             <AvatarFallback className="rounded-lg">UN</AvatarFallback>
-          </Avatar>
+          </Avatar> */}
+          <UserCircle />
           <div className="grid flex-1 text-left text-sm leading-tight">
             <span className="truncate font-medium">{`username`}</span>
             <span className="truncate text-xs text-muted-foreground">
