@@ -68,7 +68,7 @@ The containerized application can be deployed to any platform that supports Dock
 
 If you're familiar with deploying Node applications, the built-in app server is production-ready.
 
-Make sure to deploy the output of `npm run build`
+Make sure to deploy the output of `npm run build`:
 
 ```
 ├── package.json
@@ -85,3 +85,23 @@ This template comes with [Tailwind CSS](https://tailwindcss.com/) already config
 ---
 
 Built with ❤️ using React Router.
+
+---
+
+## 🔧 Extra: React + Vite Notes
+
+This template is powered by [Vite](https://vitejs.dev/), a fast build tool for modern web projects.
+
+### Plugins available:
+
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) – uses **Babel** for Fast Refresh
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) – uses **SWC** for Fast Refresh
+
+### Expanding the ESLint configuration
+
+If you're building a production app, consider using TypeScript-aware lint rules. Check out:
+
+- [TypeScript ESLint](https://typescript-eslint.io)
+- [React + TS Vite Template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts)
+
+These tools help enforce consistency and prevent bugs in larger codebases.

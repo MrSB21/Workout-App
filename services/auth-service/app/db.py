@@ -21,17 +21,15 @@ is_in_docker = os.getenv('DOCKER_RUN', '').lower() in ('true', '1', 't')
 if not is_in_docker:
     load_dotenv()
 
-## this code will be changes after creating all of the services and use docker for develpment
-
 # Correctly reference the Docker database service
 DATABASE_URL = os.getenv('DATABASE_URL', 
     'postgresql://postgres:password@db:5432/auth_db' if is_in_docker 
-    else f'postgresql://{os.getenv('DB_USERNAME')}:{os.getenv('DB_PASSWORD')}@localhost:5432/{os.getenv('DB_NAME')}'
+    else f"postgresql://{os.getenv('DB_USERNAME')}:{os.getenv('DB_PASSWORD')}@localhost:5432/{os.getenv('DB_NAME')}"
 )
+
 engine = create_engine(DATABASE_URL)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
-
 
 def get_db():
     db = SessionLocal()
@@ -39,5 +37,3 @@ def get_db():
         yield db
     finally:
         db.close()
-
-
