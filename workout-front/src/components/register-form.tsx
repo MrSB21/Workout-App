@@ -8,9 +8,8 @@ function RegisterForm({
   className,
   onSubmit,
   ...props
-}: React.ComponentPropsWithoutRef<'form'>) {  
-
-   const formRef = useRef<HTMLFormElement>(null);
+}: React.ComponentPropsWithoutRef<'form'>) {
+  const formRef = useRef<HTMLFormElement>(null);
 
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -18,12 +17,17 @@ function RegisterForm({
     if (formRef.current) {
       const formData = new FormData(formRef.current);
       const values = Object.fromEntries(formData.entries());
-      onSubmit(values)
+      onSubmit(values);
     }
   }
-  
+
   return (
-    <form className={cn('flex flex-col gap-6', className)} {...props} onSubmit={handleSubmit} ref={formRef}>
+    <form
+      className={cn('flex flex-col gap-6', className)}
+      {...props}
+      onSubmit={handleSubmit}
+      ref={formRef}
+    >
       <div className="flex flex-col items-center gap-2 text-center">
         <h1 className="text-2xl font-bold">Create New Account</h1>
         <p className="text-balance text-sm text-muted-foreground">
@@ -33,19 +37,25 @@ function RegisterForm({
       <div className="grid gap-6">
         <div className="grid gap-2">
           <Label htmlFor="email">Email</Label>
-          <Input id="email" name='email' type="email" placeholder="mail@example.com" required />
+          <Input
+            id="email"
+            name="email"
+            type="email"
+            placeholder="mail@example.com"
+            required
+          />
         </div>
         <div className="grid gap-2">
           <div className="flex items-center">
             <Label htmlFor="username">username</Label>
           </div>
-          <Input id="username" name='username' required />
+          <Input id="username" name="username" required />
         </div>
         <div className="grid gap-2">
           <div className="flex items-center">
             <Label htmlFor="password">Password</Label>
           </div>
-          <Input id="password" name='password' type="password" required />
+          <Input id="password" name="password" type="password" required />
         </div>
         <Button type="submit" className="w-full">
           Create new Account
@@ -91,4 +101,4 @@ function RegisterForm({
   );
 }
 
-export {RegisterForm}
+export { RegisterForm };

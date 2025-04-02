@@ -35,10 +35,10 @@ const router = createBrowserRouter([
     children: [
       {
         index: true,
-        element: <DashboardPage />
-      }
-    ]
-  }
+        element: <DashboardPage />,
+      },
+    ],
+  },
 ]);
 
 // ✅ Render Application
