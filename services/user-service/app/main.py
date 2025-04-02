@@ -1,7 +1,7 @@
 from fastapi import FastAPI
-from db.db import Base, engine
-from api import api_router
-from models import user
+from app.db import Base, engine
+from app.api.routes import router as api_router
+from app import models  # This will register all models (like UserModel)
 
 app = FastAPI()
 

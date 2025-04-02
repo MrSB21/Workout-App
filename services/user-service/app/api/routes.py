@@ -4,7 +4,7 @@ from uuid import uuid4
 
 from app.db import get_db
 from app.models.user import UserModel
-from schemas.user import UserCreate, UserOut
+from app.schemas.user import UserCreate, UserOut
 
 router = APIRouter()
 
