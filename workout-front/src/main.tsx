@@ -9,6 +9,8 @@ import { LoginPage } from './pages/auth/login';
 import { RegisterPage } from './pages/auth/register';
 import { ThemeProvider } from './components/theme-provider';
 import './index.css';
+import { DashboardLayout } from './layouts/dashboard';
+import { DashboardPage } from './pages/dashboard';
 
 // ✅ Create TanStack Query Client
 const queryClient = new QueryClient();
@@ -26,6 +28,16 @@ const router = createBrowserRouter([
   {
     path: '/auth/register',
     element: <RegisterPage />,
+  },
+  {
+    path: '/dashboard',
+    element: <DashboardLayout />,
+    children: [
+      {
+        index: true,
+        element: <DashboardPage />,
+      },
+    ],
   },
 ]);
 

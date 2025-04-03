@@ -9,20 +9,24 @@ export function LoginForm({
   onSubmit,
   ...props
 }: React.ComponentPropsWithoutRef<'form'>) {
-
-  const formRef = useRef(null)
-  function handleSubmit(event: React.FormEvent){
+  const formRef = useRef(null);
+  function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
 
     if (formRef.current) {
       const formData = new FormData(formRef.current);
       const values = Object.fromEntries(formData.entries());
-      onSubmit(values)
+      onSubmit(values);
     }
   }
 
   return (
-    <form ref={formRef} className={cn('flex flex-col gap-6', className)} onSubmit={handleSubmit} {...props}>
+    <form
+      ref={formRef}
+      className={cn('flex flex-col gap-6', className)}
+      onSubmit={handleSubmit}
+      {...props}
+    >
       <div className="flex flex-col items-center gap-2 text-center">
         <h1 className="text-2xl font-bold">Login to your account</h1>
         <p className="text-balance text-sm text-muted-foreground">
@@ -32,13 +36,19 @@ export function LoginForm({
       <div className="grid gap-6">
         <div className="grid gap-2">
           <Label htmlFor="email">Email</Label>
-          <Input id="email" name='email' type="email" placeholder="m@example.com" required />
+          <Input
+            id="email"
+            name="email"
+            type="email"
+            placeholder="m@example.com"
+            required
+          />
         </div>
         <div className="grid gap-2">
           <div className="flex items-center">
             <Label htmlFor="password">Password</Label>
           </div>
-          <Input id="password" name='password' type="password" required />
+          <Input id="password" name="password" type="password" required />
         </div>
         <Button type="submit" className="w-full">
           Login

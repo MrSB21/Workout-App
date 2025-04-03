@@ -1,7 +1,7 @@
 import { ReactElement } from 'react';
 import './App.css';
 
-function App({ children }: { children: ReactElement }) {
+function App() {
   return (
     <>
       <div>hello world!</div>

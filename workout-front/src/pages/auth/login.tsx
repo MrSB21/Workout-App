@@ -8,24 +8,25 @@ interface LoginUserForm {
 }
 
 function LoginPage() {
-
   const handleLogin = (data: LoginUserForm) => {
     console.log(data);
-    
+
     // axios.post('/auth/login', data).then(() => {
     //   console.log(data);
-      
+
     // })
-  }
+  };
 
   return (
     <div className="grid min-h-svh lg:grid-cols-2">
       <div className="flex flex-col gap-4 p-6 md:p-10">
         <div className="flex flex-1 items-center justify-center">
           <div className="w-full max-w-xs">
-            <LoginForm onSubmit={
-              (formData) => handleLogin(formData as unknown as LoginUserForm)
-            } />
+            <LoginForm
+              onSubmit={(formData) =>
+                handleLogin(formData as unknown as LoginUserForm)
+              }
+            />
           </div>
         </div>
       </div>
@@ -40,4 +41,4 @@ function LoginPage() {
   );
 }
 
-export {LoginPage}
+export { LoginPage };

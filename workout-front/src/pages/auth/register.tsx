@@ -10,7 +10,7 @@ interface RegisterFormType {
 export default function RegisterPage() {
   function registerUser(data: RegisterFormType) {
     console.log(data);
-    // todo update the code to request to the auth service! 
+    // todo update the code to request to the auth service!
     // axios.post('/auth/register', data).then(() => {
     //   console.log('register is complete!');
     // })
@@ -20,9 +20,11 @@ export default function RegisterPage() {
       <div className="flex flex-col gap-4 p-6 md:p-10">
         <div className="flex flex-1 items-center justify-center">
           <div className="w-full max-w-xs">
-            <RegisterForm onSubmit={
-              (formData) => registerUser(formData as unknown as RegisterFormType)
-            }  />
+            <RegisterForm
+              onSubmit={(formData) =>
+                registerUser(formData as unknown as RegisterFormType)
+              }
+            />
           </div>
         </div>
       </div>
@@ -37,4 +39,4 @@ export default function RegisterPage() {
   );
 }
 
-export {RegisterPage}
+export { RegisterPage };
