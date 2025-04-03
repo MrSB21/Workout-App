@@ -1,10 +1,11 @@
 from fastapi import APIRouter, Depends, HTTPException, status, Body
 from sqlalchemy.orm import Session
 from ..db import get_db
-from app.modules import renew_token, check_password, create_token
+from app.modules import renew_token, check_password, create_token, hash_password
 from typing import Dict
 import httpx
 from pydantic import BaseModel
+from app.models import Token
 """
 
 This module defines the API routes for the authentication service using FastAPI.
@@ -24,14 +25,15 @@ class RegisterRequest(BaseModel):
     password: str
     email: str
     name: str
-# I am assuming user service is running on http://user-service:8000
+
+USER_SERVICE_URL = 'http://user-service:8000'
 
 @router.post('/login')
 async def handle_login(login_data: LoginRequest, db: Session = Depends(get_db)):
     # Get user data from user service
     try:
         async with httpx.AsyncClient() as client:
-            response = await client.get(f"http://user-service:8000/users/{login_data.username}")
+            response = await client.get(f"{USER_SERVICE_URL}/users/{login_data.username}")
             
             if response.status_code == 404:
                 raise HTTPException(
@@ -52,15 +54,12 @@ async def handle_login(login_data: LoginRequest, db: Session = Depends(get_db)):
             # Create tokens
             tokens = create_token(user_id=user_data.get("id"), username=login_data.username)
             
-            # Store refresh token in database
-            # Assuming we have a TokenModel to store in the database
-            # refresh_token_record = TokenModel(
-            #     user_id=user_data.get("id"),
-            #     refresh_token=tokens["refresh_token"],
-            #     expires_at=tokens["refresh_token_expires_at"]
-            # )
-            # db.add(refresh_token_record)
-            # db.commit()
+            refresh_token_record = Token(
+                user_id=user_data.get("id"),
+                refresh_token=tokens["refresh_token"],
+            )
+            db.add(refresh_token_record)
+            db.commit()
             
             return {
                 "access_token": tokens["access_token"],
@@ -80,7 +79,7 @@ async def handle_register(register_data: RegisterRequest, db: Session = Depends(
     try:
         async with httpx.AsyncClient() as client:
             # Check if username already exists
-            check_response = await client.get(f"http://user-service:8000/users/check/{register_data.username}")
+            check_response = await client.get(f"{USER_SERVICE_URL}/users/check/{register_data.username}")
             if check_response.status_code == 200 and check_response.json().get("exists"):
                 raise HTTPException(
                     status_code=status.HTTP_400_BAD_REQUEST,
@@ -90,12 +89,12 @@ async def handle_register(register_data: RegisterRequest, db: Session = Depends(
             # Create new user
             user_data = {
                 "username": register_data.username,
-                "password": register_data.password,  # User service will hash it
+                "password": hash_password(register_data.password),
                 "email": register_data.email,
                 "name": register_data.name
             }
             
-            create_response = await client.post("http://user-service:8000/users/", json=user_data)
+            create_response = await client.post(f"{USER_SERVICE_URL}/users/", json=user_data)
             
             if create_response.status_code != 201:
                 raise HTTPException(
@@ -106,17 +105,14 @@ async def handle_register(register_data: RegisterRequest, db: Session = Depends(
             new_user = create_response.json()
             
             # Create tokens for the new user
-            tokens = create_token(user_id=new_user.get("id"), username=register_data.username)
-            
-            # Store refresh token in database
-            # Assuming we have a TokenModel to store in the database
-            # refresh_token_record = TokenModel(
-            #     user_id=new_user.get("id"),
-            #     refresh_token=tokens["refresh_token"],
-            #     expires_at=tokens["refresh_token_expires_at"]
-            # )
-            # db.add(refresh_token_record)
-            # db.commit()
+            tokens = create_token(user_id=new_user.get("id"))
+
+            refresh_token_record = Token(
+                user_id=new_user.get("id"),
+                refresh_token=tokens["refresh_token"],
+            )
+            db.add(refresh_token_record)
+            db.commit()
             
             return {
                 "access_token": tokens["access_token"],
@@ -134,16 +130,7 @@ async def handle_register(register_data: RegisterRequest, db: Session = Depends(
 @router.post('/refresh')
 async def handle_refresh_token(refresh_token: str = Body(..., embed=True), db: Session = Depends(get_db)):
     try:
-        # Validate refresh token and generate new access token
         new_tokens = renew_token(refresh_token=refresh_token)
-        
-        # You could update the refresh token in the database if needed
-        # token_record = db.query(TokenModel).filter(TokenModel.refresh_token == refresh_token).first()
-        # if token_record is None:
-        #     raise HTTPException(
-        #         status_code=status.HTTP_401_UNAUTHORIZED,
-        #         detail="Invalid refresh token"
-        #     )
         
         return {
             "access_token": new_tokens["access_token"],
