@@ -2,12 +2,14 @@ from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
 from ..db import get_db
 from ..models.workout import Workout, WorkoutCreate, WorkoutUpdate, WorkoutResponse
+from ..models.exercise import Exercise
 from typing import List
 import logging
 
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.DEBUG)
 
+# Define router at the top of the file
 router = APIRouter(prefix="/workouts", tags=["workouts"])
 
 @router.get("/", response_model=List[WorkoutResponse])
@@ -17,9 +19,7 @@ async def get_workouts(
     limit: int = Query(100, ge=1, le=100),
     db: Session = Depends(get_db)
 ):
-    """
-    Get all workouts for a specific user.
-    """
+    """Get all workouts for a specific user."""
     logger.debug(f"Getting workouts for user_id: {user_id}, skip: {skip}, limit: {limit}")
     workouts = db.query(Workout).filter(Workout.user_id == user_id).offset(skip).limit(limit).all()
     return workouts
@@ -30,11 +30,23 @@ async def create_workout(
     user_id: str,
     db: Session = Depends(get_db)
 ):
-    """
-    Create a new workout for a user.
-    """
+    """Create a new workout for a user."""
     logger.debug(f"Creating workout for user_id: {user_id}, data: {workout}")
-    db_workout = Workout(**workout.model_dump(), user_id=user_id)
+    
+    # Create workout without exercise_ids
+    workout_data = workout.model_dump(exclude={"exercise_ids"})
+    db_workout = Workout(**workout_data, user_id=user_id)
+    
+    # Add exercises if provided
+    if workout.exercise_ids:
+        logger.debug(f"Adding exercises: {workout.exercise_ids}")
+        for exercise_id in workout.exercise_ids:
+            exercise = db.query(Exercise).filter(Exercise.id == exercise_id).first()
+            if not exercise:
+                logger.warning(f"Exercise {exercise_id} not found")
+                raise HTTPException(status_code=404, detail=f"Exercise {exercise_id} not found")
+            db_workout.exercises.append(exercise)
+    
     db.add(db_workout)
     db.commit()
     db.refresh(db_workout)
@@ -46,9 +58,7 @@ async def get_workout(
     user_id: str,
     db: Session = Depends(get_db)
 ):
-    """
-    Get a specific workout by ID.
-    """
+    """Get a specific workout by ID."""
     logger.debug(f"Getting workout_id: {workout_id} for user_id: {user_id}")
     workout = db.query(Workout).filter(Workout.id == workout_id, Workout.user_id == user_id).first()
     if workout is None:
@@ -63,18 +73,30 @@ async def update_workout(
     user_id: str,
     db: Session = Depends(get_db)
 ):
-    """
-    Update a specific workout.
-    """
+    """Update a specific workout."""
     logger.debug(f"Updating workout_id: {workout_id} for user_id: {user_id}, data: {workout_update}")
     db_workout = db.query(Workout).filter(Workout.id == workout_id, Workout.user_id == user_id).first()
-    if db_workout is None:
+    if not db_workout:
         logger.warning(f"Workout {workout_id} not found for user {user_id}")
         raise HTTPException(status_code=404, detail="Workout not found")
     
-    update_data = workout_update.model_dump(exclude_unset=True)
+    # Update workout fields
+    update_data = workout_update.model_dump(exclude={"exercise_ids"}, exclude_unset=True)
     for key, value in update_data.items():
         setattr(db_workout, key, value)
+    
+    # Update exercises if provided
+    if workout_update.exercise_ids is not None:
+        # Clear existing exercises
+        db_workout.exercises = []
+        
+        # Add new exercises
+        for exercise_id in workout_update.exercise_ids:
+            exercise = db.query(Exercise).filter(Exercise.id == exercise_id).first()
+            if not exercise:
+                logger.warning(f"Exercise {exercise_id} not found")
+                raise HTTPException(status_code=404, detail=f"Exercise {exercise_id} not found")
+            db_workout.exercises.append(exercise)
     
     db.commit()
     db.refresh(db_workout)
@@ -86,12 +108,10 @@ async def delete_workout(
     user_id: str,
     db: Session = Depends(get_db)
 ):
-    """
-    Delete a specific workout.
-    """
+    """Delete a specific workout."""
     logger.debug(f"Deleting workout_id: {workout_id} for user_id: {user_id}")
     db_workout = db.query(Workout).filter(Workout.id == workout_id, Workout.user_id == user_id).first()
-    if db_workout is None:
+    if not db_workout:
         logger.warning(f"Workout {workout_id} not found for user {user_id}")
         raise HTTPException(status_code=404, detail="Workout not found")
     

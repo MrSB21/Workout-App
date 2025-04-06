@@ -35,6 +35,23 @@ services:
       retries: 5
       start_period: 10s
 
+  workout-db:
+    image: postgres:15
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: workout_db
+    ports:
+      - "5434:5432"
+    volumes:
+      - workout_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD", "pg_isready", "-U", "postgres" ]
+      interval: 5s
+      retries: 5
+      start_period: 10s
+
   auth-service:
     build:
       context: ./services/auth-service
@@ -43,7 +60,7 @@ services:
       - "10000:5000"
     environment:
       ENV: development
-      DOCKER_RUN: True
+      DOCKER_RUN: 'true'
       DATABASE_URL: postgresql://postgres:password@db:5432/auth_db
     depends_on:
       db:
@@ -53,7 +70,6 @@ services:
       - /app/__pycache__/
     command: uvicorn app.main:app --host 0.0.0.0 --port 5000 --reload
 
-
   workout-service:
     build:
       context: ./services/workout-service
@@ -62,11 +78,11 @@ services:
       - "10001:5000"
     environment:
       ENV: development
-      DOCKER_RUN: True
-      DATABASE_URL: postgresql://postgres:password@db:5432/workout_db
+      DOCKER_RUN: 'true'
+      DATABASE_URL: postgresql://postgres:password@workout-db:5432/workout_db
     depends_on:
-      db:
-        condition: service_healthy # Wait until DB is ready
+      workout-db:
+        condition: service_healthy
     volumes:
       - ./services/workout-service:/app
       - /app/__pycache__/
@@ -80,7 +96,7 @@ services:
       - "8001:8001"
     environment:
       ENV: development
-      DOCKER_RUN: True
+      DOCKER_RUN: 'true'
       DATABASE_URL: postgresql://postgres:password@user-db:5432/userdb
     depends_on:
       user-db:
@@ -110,3 +126,4 @@ services:
 volumes:
   postgres_data:
   user_postgres_data:
+  workout_postgres_data:
