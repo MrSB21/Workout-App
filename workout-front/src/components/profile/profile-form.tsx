@@ -44,7 +44,9 @@ export function ProfileForm() {
           <Input id="email" name="email" value="user@mail.com" readOnly />
         </div>
       </div>
-      <Button type="submit">Update Profile</Button>
+      <div className="text-left">
+        <Button type="submit">Update Profile</Button>
+      </div>
     </form>
   );
 }

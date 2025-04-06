@@ -1,6 +1,5 @@
 import { ProfileForm } from '@/components/profile/profile-form';
 import { PasswordForm } from '@/components/profile/password-form';
-
 export default function ProfilePage() {
   return (
     <div className="w-full px-1 space-y-6">
