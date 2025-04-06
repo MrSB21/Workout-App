@@ -1,10 +1,11 @@
-from sqlalchemy import Column, Integer, String, Float, DateTime, ForeignKey, Boolean
+from sqlalchemy import Column, Integer, String, Float, DateTime, Boolean
 from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
 from pydantic import BaseModel
 from typing import Optional, List
 from datetime import datetime
 from ..db import Base
+from .exercise import workout_exercise, ExerciseResponse
 
 class Workout(Base):
     __tablename__ = "workouts"
@@ -18,6 +19,9 @@ class Workout(Base):
     completed = Column(Boolean, default=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    
+    # Relationship with exercises
+    exercises = relationship("Exercise", secondary=workout_exercise, back_populates="workouts")
 
 class WorkoutBase(BaseModel):
     name: str
@@ -27,17 +31,19 @@ class WorkoutBase(BaseModel):
     completed: bool = False
 
 class WorkoutCreate(WorkoutBase):
-    pass
+    exercise_ids: Optional[List[int]] = None  # Allow adding exercises during creation
 
 class WorkoutUpdate(WorkoutBase):
     name: Optional[str] = None
     completed: Optional[bool] = None
+    exercise_ids: Optional[List[int]] = None  # Allow updating exercises
 
 class WorkoutResponse(WorkoutBase):
     id: int
     user_id: str
     created_at: datetime
     updated_at: Optional[datetime] = None
+    exercises: List[ExerciseResponse] = []  # Include exercises in the response
 
     class Config:
         from_attributes = True
