@@ -9,6 +9,8 @@ class Health(Base):
     height = Column(Float, nullable=False)
     weight = Column(Float, nullable=False)
     bmi = Column(Float, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
     def __repr__(self):
         return f"<Health(user_id={self.user_id}, bmi={self.bmi})>"
