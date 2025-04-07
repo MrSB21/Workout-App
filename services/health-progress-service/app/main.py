@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from app.routes import router
+from app.api import router            
 from app.db import engine
 from app.models import Base
 
@@ -10,12 +10,8 @@ def create_app() -> FastAPI:
         description="Tracks user weight, height, BMI, and progress logs."
     )
 
-    # Create all DB tables
     Base.metadata.create_all(bind=engine)
-
-    # Include routes
     app.include_router(router)
-
     return app
 
 app = create_app()
