@@ -1,5 +1,13 @@
 from pydantic import BaseModel
 from datetime import datetime
+from typing import Optional
+from enum import Enum
+
+# Using Enum for validation --------
+class ProgressType(str, Enum):
+    weight = "weight"
+    workout = "workout"
+    calories = "calories"
 
 # ---------- Health ----------
 class HealthIn(BaseModel):
@@ -18,10 +26,11 @@ class HealthOut(HealthIn):
 # ---------- Progress ----------
 class ProgressIn(BaseModel):
     user_id: str
-    weight: float
+    type: ProgressType      
+    value: float
+    unit: Optional[str] = None
 
-class ProgressOut(BaseModel):
-    weight: float
+class ProgressOut(ProgressIn):
     datetime: datetime
 
     class Config:

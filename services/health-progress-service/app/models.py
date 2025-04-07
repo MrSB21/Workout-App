@@ -19,9 +19,15 @@ class Progress(Base):
     __tablename__ = "progress"
 
     id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(String, ForeignKey("health.user_id"), nullable=False)
-    weight = Column(Float, nullable=False)
-    datetime = Column(DateTime, default=datetime.utcnow)
+    user_id = Column(String, ForeignKey("health.user_id"), nullable=False, index=True)
+    type = Column(String, nullable=False)  # e.g., 'weight', 'calories', 'workout'
+    value = Column(Float, nullable=False)  # Numeric value for the progress type
+    unit = Column(String, nullable=True)   # e.g., 'kg', 'kcal', 'minutes'
+    datetime = Column(DateTime, default=datetime.utcnow, index=True)
+    notes = Column(String, nullable=True)
 
     def __repr__(self):
-        return f"<Progress(user_id={self.user_id}, weight={self.weight}, date={self.datetime})>"
+        return (
+            f"<Progress(user_id={self.user_id}, type={self.type}, value={self.value}, "
+            f"unit={self.unit}, datetime={self.datetime})>"
+        )
