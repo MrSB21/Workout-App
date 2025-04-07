@@ -1,7 +1,7 @@
 from pydantic import BaseModel
 from datetime import datetime
-from typing import List
 
+# ---------- Health ----------
 class HealthIn(BaseModel):
     user_id: str
     height: float
@@ -9,7 +9,13 @@ class HealthIn(BaseModel):
 
 class HealthOut(HealthIn):
     bmi: float
+    created_at: datetime
+    updated_at: datetime
 
+    class Config:
+        orm_mode = True
+
+# ---------- Progress ----------
 class ProgressIn(BaseModel):
     user_id: str
     weight: float
