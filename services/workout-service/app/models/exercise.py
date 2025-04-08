@@ -22,6 +22,7 @@ class Exercise(Base):
     description = Column(String, nullable=True)
     muscle_group = Column(String, nullable=True)
     difficulty = Column(String, nullable=True)
+    video_url = Column(String, nullable=True)  # New field
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
@@ -34,6 +35,7 @@ class ExerciseBase(BaseModel):
     description: Optional[str] = None
     muscle_group: Optional[str] = None
     difficulty: Optional[str] = None
+    video_url: Optional[str] = None  #New field
 
 class ExerciseCreate(ExerciseBase):
     pass
@@ -43,6 +45,7 @@ class ExerciseUpdate(ExerciseBase):
     description: Optional[str] = None
     muscle_group: Optional[str] = None
     difficulty: Optional[str] = None
+    video_url: Optional[str] = None  # New field
 
 class ExerciseResponse(ExerciseBase):
     id: int
