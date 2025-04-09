@@ -34,6 +34,7 @@ exercise_data = [
     {"name": "Tricep Pushdowns", "description": "Tricep rope extension", "muscle_group": "Arms", "difficulty": "Beginner", "video_url": "https://youtu.be/-xa-6cQaZKY?si=0V2T4Ug4_rxINpgb"}
 ]
 
+
 def seed_exercises():
     db = SessionLocal()
     for data in exercise_data:
