@@ -6,7 +6,7 @@ function DashboardLayout() {
   return (
     <SidebarProvider>
       <DashboardSidebar />
-      <main>
+      <main className="flex-1 p-10 overflow-y-auto bg-background">
         <Outlet />
       </main>
     </SidebarProvider>
