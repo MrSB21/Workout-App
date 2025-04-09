@@ -105,6 +105,7 @@ def seed_workouts():
     db.close()
     print("✅ Workouts successfully seeded for all users.")
 
+
 # Entry point
 if __name__ == "__main__":
     seed_workouts()
