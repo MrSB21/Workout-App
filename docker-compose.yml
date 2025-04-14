@@ -78,7 +78,8 @@ services:
     ports:
       - "5173:5173"
     environment:
-      VITE_API_URL: http://localhost:10000
+      - VITE_API_AUTH_URL=http://localhost:10000
+      - VITE_API_USER_URL=http://localhost:8001
     depends_on:
       - auth-service
     volumes:
