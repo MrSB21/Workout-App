@@ -1,12 +1,24 @@
 import axios from 'axios';
 
-const BASE_URL = '';
+export const SERVICES = {
+  AUTH: 'http://localhost:10000/',
+  USER:'',
+  WORKOUT: '',
+  PROGRESS: ''
+}as const
 
-const axiosClient = axios.create({
-  baseURL: BASE_URL,
-  headers: {
-    'Content-Type': 'application/json',
-  },
-});
+function axiosClient(service: keyof typeof SERVICES ){
+  const client = axios.create({
+    baseURL: SERVICES[service],
+    headers: {
+      'Content-Type': 'application/json',
+    },
+  });
+
+  return client
+}
+
+
+
 
 export { axiosClient };
