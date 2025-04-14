@@ -8,6 +8,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 
+import { useNavigate } from 'react-router-dom';
 import {
   Sidebar,
   SidebarContent,
@@ -17,6 +18,8 @@ import {
   SidebarMenu,
   SidebarMenuItem,
 } from '@/components/ui/sidebar';
+
+import { useQueryClient } from '@tanstack/react-query';
 
 import { NavMain } from '@/components/dashboard-nav-main';
 import { DashboardNavUser } from './dashboard-nav-user';
@@ -48,6 +51,17 @@ const tabs: { title: string; icon: LucideIcon; url: string }[] = [
 
 function DashboardSidebar() {
   const {theme, toggleTheme} = useTheme()
+  const navigate = useNavigate();
+
+  const queryClient = useQueryClient();
+  const user = queryClient.getQueryData(['userDetails']);
+  const handleLogOut = () => {
+    localStorage.removeItem('access_token');
+    localStorage.removeItem('refresh_token');
+    queryClient.removeQueries(['userDetails']);
+    navigate('/auth/login');
+  }
+
   return (
     <Sidebar>
       <SidebarHeader>
@@ -72,7 +86,7 @@ function DashboardSidebar() {
         <NavMain items={tabs} />
       </SidebarContent>
       <SidebarFooter>
-        <DashboardNavUser />
+        <DashboardNavUser username={user?.username} email={user?.email} onLogout={handleLogOut} />
       </SidebarFooter>
     </Sidebar>
   );
