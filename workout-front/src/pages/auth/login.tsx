@@ -1,20 +1,21 @@
 import { GalleryVerticalEnd } from 'lucide-react';
 import { LoginForm } from '@/components/login-form';
 import axios from 'axios';
+import { axiosClient } from '@/axiosClient';
 
 interface LoginUserForm {
-  email: string;
+  username: string;
   password: string;
 }
+
+const client = axiosClient('AUTH')
 
 function LoginPage() {
   const handleLogin = (data: LoginUserForm) => {
     console.log(data);
-
-    // axios.post('/auth/login', data).then(() => {
-    //   console.log(data);
-
-    // })
+    client.post('/login',data).then((res) => {
+      console.log(res);
+    })
   };
 
   return (

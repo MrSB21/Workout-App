@@ -26,7 +26,7 @@ class RegisterRequest(BaseModel):
     email: str
     name: str
 
-USER_SERVICE_URL = 'http://user-service:8000'
+USER_SERVICE_URL = 'http://user-service:8001'
 
 @router.post('/login')
 async def handle_login(login_data: LoginRequest, db: Session = Depends(get_db)):
@@ -52,13 +52,22 @@ async def handle_login(login_data: LoginRequest, db: Session = Depends(get_db)):
                 )
             
             # Create tokens
-            tokens = create_token(user_id=user_data.get("id"), username=login_data.username)
+            tokens = create_token(user_id=user_data.get("id"))
             
-            refresh_token_record = Token(
-                user_id=user_data.get("id"),
-                refresh_token=tokens["refresh_token"],
-            )
-            db.add(refresh_token_record)
+            # Check if a token already exists for this user
+            existing_token = db.query(Token).filter(Token.user_id == user_data.get("id")).first()
+            
+            if existing_token:
+                # Update the existing token
+                existing_token.refresh_token = tokens["refresh_token"]
+            else:
+                # Create a new token record
+                refresh_token_record = Token(
+                    user_id=user_data.get("id"),
+                    refresh_token=tokens["refresh_token"],
+                )
+                db.add(refresh_token_record)
+            
             db.commit()
             
             return {

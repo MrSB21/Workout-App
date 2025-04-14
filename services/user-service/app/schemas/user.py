@@ -14,4 +14,4 @@ class UserOut(BaseModel):
     hashed_password: str  # still needed by Auth
 
     class Config:
-        orm_mode = True
+        from_attributes = True
