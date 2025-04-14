@@ -57,3 +57,17 @@ def create_user(user: UserCreate, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(new_user)
     return new_user
+
+
+# -----------------------------
+# Get user details for frontend
+# -----------------------------
+@router.get("/users/details/{username}", response_model=UserOut, response_model_exclude={"hashed_password"})
+def get_user_details(username: str, db: Session = Depends(get_db)):
+    user = db.query(UserModel).filter(UserModel.username == username).first()
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="User not found"
+        )
+    return user
