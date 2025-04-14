@@ -1,6 +1,7 @@
 'use client';
 
 import { PlusCircleIcon, Bell, type LucideIcon } from 'lucide-react';
+import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -11,15 +12,23 @@ import {
   SidebarMenuItem,
 } from '@/components/ui/sidebar';
 
-export function NavMain({
-  items,
-}: {
+interface NavMainProps {
   items: {
     title: string;
     url: string;
     icon?: LucideIcon;
   }[];
-}) {
+  navigate: (url: string) => void;
+}
+
+export function NavMain({ items, navigate }: NavMainProps) {
+  const [activeTab, setActiveTab] = useState<string | null>(null);
+
+  const handleTabClick = (url: string) => {
+    setActiveTab(url);
+    navigate(url);
+  };
+
   return (
     <SidebarGroup>
       <SidebarGroupContent className="flex flex-col gap-2">
@@ -45,10 +54,10 @@ export function NavMain({
         </SidebarMenu>
         <SidebarMenu>
           {items.map((item) => (
-            <SidebarMenuItem key={item.title}>
+            <SidebarMenuItem key={item.title} onClick={() => handleTabClick(item.url)}>
               <SidebarMenuButton
                 tooltip={item.title}
-                className="cursor-pointer"
+                className={`cursor-pointer ${activeTab === item.url ? 'bg-accent font-medium text-accent-foreground' : ''}`}
               >
                 {item.icon && <item.icon />}
                 <span>{item.title}</span>
