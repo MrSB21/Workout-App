@@ -1,8 +1,9 @@
 import { SidebarMenu, SidebarMenuItem } from '@/components/ui/sidebar';
 import { LogOut, UserCircle } from 'lucide-react';
 import { Button } from './ui/button';
+import { on } from 'events';
 
-function DashboardNavUser() {
+function DashboardNavUser({username, email, onLogout}:{username: string, email: string, onLogout: () => void}) {
   return (
     <div className="">
       <SidebarMenu>
@@ -12,15 +13,16 @@ function DashboardNavUser() {
           </Avatar> */}
           <UserCircle />
           <div className="grid flex-1 text-left text-sm leading-tight">
-            <span className="truncate font-medium">{`username`}</span>
+            <span className="truncate font-medium">{username}</span>
             <span className="truncate text-xs text-muted-foreground">
-              {'email@mail.com'}
+              {email}
             </span>
           </div>
           <Button
             size="icon"
             className="h-9 w-9 shrink-0 group-data-[collapsible=icon]:opacity-0"
             variant="outline"
+            onClick={onLogout}
           >
             <LogOut />
             <span className="sr-only">Inbox</span>

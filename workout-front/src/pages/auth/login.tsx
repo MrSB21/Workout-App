@@ -2,6 +2,7 @@ import { GalleryVerticalEnd } from 'lucide-react';
 import { LoginForm } from '@/components/login-form';
 import axios from 'axios';
 import { axiosClient } from '@/axiosClient';
+import { useNavigate } from 'react-router-dom';
 
 interface LoginUserForm {
   username: string;
@@ -11,11 +12,18 @@ interface LoginUserForm {
 const client = axiosClient('AUTH')
 
 function LoginPage() {
+  const navigate = useNavigate();
+
   const handleLogin = (data: LoginUserForm) => {
     console.log(data);
-    client.post('/login',data).then((res) => {
+    client.post('/login', data).then((res) => {
       console.log(res);
-    })
+      if (res.data && res.data.access_token && res.data.refresh_token) {
+        localStorage.setItem('access_token', res.data.access_token);
+        localStorage.setItem('refresh_token', res.data.refresh_token);
+        navigate('/dashboard');
+      }
+    });
   };
 
   return (
