@@ -30,22 +30,22 @@ const tabs: { title: string; icon: LucideIcon; url: string }[] = [
   {
     title: 'Dashboard',
     icon: LayoutDashboardIcon,
-    url: '#',
+    url: '/dashboard',
   },
   {
     title: 'Workout',
     icon: Dumbbell,
-    url: '/workout',
+    url: '/dashboard/workout',
   },
   {
     title: 'Progress',
     icon: TrendingUpDown,
-    url: 'progress',
+    url: '/dashboard/progress',
   },
   {
     title: 'Profile',
     icon: User,
-    url: '/profile',
+    url: '/dashboard/profile',
   },
 ];
 
@@ -60,6 +60,11 @@ function DashboardSidebar() {
     localStorage.removeItem('refresh_token');
     queryClient.removeQueries(['userDetails']);
     navigate('/auth/login');
+  }
+
+  const handleClickOnTab = (url: string) => {
+    if (url === '#') return;
+    navigate(url);
   }
 
   return (
@@ -83,7 +88,7 @@ function DashboardSidebar() {
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={tabs} />
+        <NavMain items={tabs} navigate={handleClickOnTab} />
       </SidebarContent>
       <SidebarFooter>
         <DashboardNavUser username={user?.username} email={user?.email} onLogout={handleLogOut} />
