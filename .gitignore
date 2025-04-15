@@ -15,3 +15,87 @@ logs/
 # Ignore macOS system files
 .DS_Store
 **/.DS_Store
+
+# === Python ===
+# Ignore __pycache__ directories and .pyc files
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/*.pyd
+**/*.egg-info/
+**/*.egg
+**/*.log
+
+# Ignore virtual environments
+**/.venv/
+**/venv/
+**/env/
+**/.env/
+
+# Ignore Python cache and pytest cache
+**/.pytest_cache/
+**/.mypy_cache/
+
+# === FastAPI Specific ===
+# Ignore SQLite databases (if used)
+**/*.sqlite3
+
+# === Dependency Directories ===
+# Ignore dependency directories (if applicable)
+**/node_modules/
+**/bower_components/
+
+# === Logs and Databases ===
+# Ignore log files and databases
+**/*.log
+**/*.sql
+**/*.sqlite
+
+# === OS Generated Files ===
+# Ignore OS-specific files
+**/.DS_Store
+**/.DS_Store?
+**/._*
+**/.Spotlight-V100
+**/.Trashes
+**/ehthumbs.db
+**/Thumbs.db
+
+# === IDE Specific ===
+# Ignore IDE-specific files
+**/.vscode/
+**/.idea/
+**/*.iml
+**/*.swp
+**/*.swo
+
+# === Testing ===
+# Ignore test coverage and output directories
+**/.coverage
+**/htmlcov/
+**/.pytest_cache/
+
+# === Environment Files ===
+# Ignore environment files (except .env.example)
+**/.env
+**/*.env
+!.env.example
+
+# === Build and Distribution ===
+# Ignore build and distribution directories
+**/build/
+**/dist/
+**/*.whl
+**/*.tar.gz
+
+# === Documentation ===
+# Ignore auto-generated documentation
+**/docs/_build/
+**/docs/_static/
+**/docs/_templates/
+
+# === Other ===
+# Ignore any other temporary or generated files
+**/*~
+**/*.tmp
+**/*.bak
