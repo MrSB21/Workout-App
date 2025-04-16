@@ -15,7 +15,7 @@ services:
       - pgdata:/var/lib/postgresql/data
 
   workout-service:
-    build: ./services/workout-service
+    build: .
     container_name: workout_service
     depends_on:
       - db
