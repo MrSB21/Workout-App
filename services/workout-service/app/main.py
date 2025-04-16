@@ -57,3 +57,4 @@ async def root():
 async def healthcheck():
     logger.debug("Health check endpoint accessed")
     return {"status": "healthy"}
+

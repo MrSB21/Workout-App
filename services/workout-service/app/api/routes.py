@@ -118,3 +118,4 @@ async def delete_workout(
     db.delete(db_workout)
     db.commit()
     return None
+
