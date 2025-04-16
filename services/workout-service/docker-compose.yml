@@ -25,9 +25,11 @@ services:
       DOCKER_RUN: "true"
       ENV: development
       DATABASE_URL: postgresql://postgres:password@db:5432/workout_db
+      PYTHONPATH: /app
     volumes:
-      - ./services/workout-service:/app
-    command: uvicorn app.main:app --host 0.0.0.0 --port 5000 --reload
+      - .:/app
+    working_dir: /app/app
+    command: uvicorn main:app --host 0.0.0.0 --port 5000 --reload
 
 volumes:
   pgdata:
