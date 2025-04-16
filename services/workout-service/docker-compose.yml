@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15
+    container_name: workout_db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: workout_db
+    ports:
+      - "5434:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  workout-service:
+    build: ./services/workout-service
+    container_name: workout_service
+    depends_on:
+      - db
+    ports:
+      - "10001:5000"
+    environment:
+      DOCKER_RUN: "true"
+      ENV: development
+      DATABASE_URL: postgresql://postgres:password@db:5432/workout_db
+    volumes:
+      - ./services/workout-service:/app
+    command: uvicorn app.main:app --host 0.0.0.0 --port 5000 --reload
+
+volumes:
+  pgdata:
