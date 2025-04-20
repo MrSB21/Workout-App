@@ -17,6 +17,8 @@ variables:
 
 deploy:
   stage: deploy
+  tags:
+    - docker
   before_script:
     # Install SSH and Git if needed
     - 'which ssh-agent || ( apt-get update -y && apt-get install openssh-client git -y )'
