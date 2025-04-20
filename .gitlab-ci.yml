@@ -21,14 +21,9 @@ deploy:
     - docker
     - shared
   before_script:
-    # Install SSH and Git if needed
     - 'which ssh-agent || ( apt-get update -y && apt-get install openssh-client git -y )'
-
-    # Start SSH agent and add the private key from the GitLab file variable
     - eval $(ssh-agent -s)
     - ssh-add "$SSH_PRIVATE_KEY"
-
-    # Ensure known_hosts is set up (avoids SSH authenticity prompt)
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
     - ssh-keyscan -p $SSH_PORT $SSH_HOST >> ~/.ssh/known_hosts
@@ -36,19 +31,22 @@ deploy:
     - |
       ssh -p $SSH_PORT $SSH_USER@$SSH_HOST <<EOF
         set -e
-
-        # Clone or pull the latest version using the deploy token
+        
+        # Ensure the user has Docker permissions
+        sudo usermod -aG docker \$USER || true
+        newgrp docker
+        
+        # Clone or pull the repository
         if [ ! -d "$PROJECT_DIR" ]; then
-          git clone https://$DEPLOY_TOKEN_USERNAME:$DEPLOY_TOKEN_PASSWORD@gitlab.com/your-group/your-project.git $PROJECT_DIR
+          git clone $GIT_REPO $PROJECT_DIR
         else
           cd $PROJECT_DIR
-          git pull https://$DEPLOY_TOKEN_USERNAME:$DEPLOY_TOKEN_PASSWORD@gitlab.com/your-group/your-project.git main
+          git pull origin main
         fi
 
-        # Navigate to project directory and restart the Docker app
+        # Docker commands with proper permissions
         cd $PROJECT_DIR
-        docker compose pull
-        docker compose down
-        docker compose up -d
+        sudo docker compose pull
+        sudo docker compose down
+        sudo docker compose up -d
       EOF
-
