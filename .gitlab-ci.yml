@@ -19,6 +19,7 @@ deploy:
   stage: deploy
   tags:
     - docker
+    - shared
   before_script:
     # Install SSH and Git if needed
     - 'which ssh-agent || ( apt-get update -y && apt-get install openssh-client git -y )'
