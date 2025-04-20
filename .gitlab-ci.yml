@@ -6,8 +6,46 @@
 # Note that environment variables can be set in several places
 # See https://docs.gitlab.com/ee/ci/variables/#cicd-variable-precedence
 stages:
-- test
-sast:
-  stage: test
-include:
-- template: Security/SAST.gitlab-ci.yml
+  - deploy
+
+variables:
+  SSH_USER: com3014user               # e.g., ubuntu
+  SSH_HOST: 10.2.8.74                 # e.g., 192.168.1.10 or my.server.com
+  SSH_PORT: 22
+  PROJECT_DIR: /home/your-vm-user/awt-coursework
+  GIT_REPO: https://gitlab.com/your-group/your-project.git  # Replace with your actual repo
+
+deploy:
+  stage: deploy
+  before_script:
+    # Install SSH and Git if needed
+    - 'which ssh-agent || ( apt-get update -y && apt-get install openssh-client git -y )'
+
+    # Start SSH agent and add the private key from the GitLab file variable
+    - eval $(ssh-agent -s)
+    - ssh-add "$SSH_PRIVATE_KEY"
+
+    # Ensure known_hosts is set up (avoids SSH authenticity prompt)
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - ssh-keyscan -p $SSH_PORT $SSH_HOST >> ~/.ssh/known_hosts
+  script:
+    - |
+      ssh -p $SSH_PORT $SSH_USER@$SSH_HOST <<EOF
+        set -e
+
+        # Clone or pull the latest version using the deploy token
+        if [ ! -d "$PROJECT_DIR" ]; then
+          git clone https://$DEPLOY_TOKEN_USERNAME:$DEPLOY_TOKEN_PASSWORD@gitlab.com/your-group/your-project.git $PROJECT_DIR
+        else
+          cd $PROJECT_DIR
+          git pull https://$DEPLOY_TOKEN_USERNAME:$DEPLOY_TOKEN_PASSWORD@gitlab.com/your-group/your-project.git main
+        fi
+
+        # Navigate to project directory and restart the Docker app
+        cd $PROJECT_DIR
+        docker compose pull
+        docker compose down
+        docker compose up -d
+      EOF
+
