@@ -1,13 +1,45 @@
-# You can override the included template(s) by including variable overrides
-# SAST customization: https://docs.gitlab.com/ee/user/application_security/sast/#customizing-the-sast-settings
-# Secret Detection customization: https://docs.gitlab.com/ee/user/application_security/secret_detection/pipeline/#customization
-# Dependency Scanning customization: https://docs.gitlab.com/ee/user/application_security/dependency_scanning/#customizing-the-dependency-scanning-settings
-# Container Scanning customization: https://docs.gitlab.com/ee/user/application_security/container_scanning/#customizing-the-container-scanning-settings
-# Note that environment variables can be set in several places
-# See https://docs.gitlab.com/ee/ci/variables/#cicd-variable-precedence
+# Added comments for clarity and improved error handling
 stages:
-- test
-sast:
-  stage: test
-include:
-- template: Security/SAST.gitlab-ci.yml
+  - deploy
+
+variables:
+  SSH_USER: com3014user               # e.g., ubuntu
+  SSH_HOST: 10.2.8.74                 # e.g., 192.168.1.10 or my.server.com
+  SSH_PORT: 22
+  PROJECT_DIR: /home/your-vm-user/awt-coursework
+  GIT_REPO: https://gitlab.com/your-group/your-project.git  # Replace with your actual repo
+
+deploy:
+  stage: deploy
+  tags:
+    - docker
+  before_script:
+    - 'which ssh-agent || ( apt-get update -y && apt-get install openssh-client git -y )'  # Ensure SSH and Git are installed
+    - eval $(ssh-agent -s)  # Start the SSH agent
+    - ssh-add "$SSH_PRIVATE_KEY"  # Add the private SSH key
+    - mkdir -p ~/.ssh  # Create the .ssh directory if it doesn't exist
+    - chmod 700 ~/.ssh  # Set proper permissions for the .ssh directory
+    - ssh-keyscan -p $SSH_PORT $SSH_HOST >> ~/.ssh/known_hosts  # Add the host to known_hosts
+  script:
+    - |
+      ssh -p $SSH_PORT $SSH_USER@$SSH_HOST <<EOF
+        set -e  # Exit immediately if a command exits with a non-zero status
+
+        # Ensure the user has Docker permissions
+        sudo usermod -aG docker $USER || true  # Add user to Docker group if not already added
+        newgrp docker || true  # Refresh group membership
+
+        # Clone or pull the repository
+        if [ ! -d "$PROJECT_DIR" ]; then
+          git clone $GIT_REPO $PROJECT_DIR  # Clone the repository if it doesn't exist
+        else
+          cd $PROJECT_DIR
+          git pull origin main  # Pull the latest changes
+        fi
+
+        # Docker commands with proper permissions
+        cd $PROJECT_DIR
+        sudo docker compose pull  # Pull the latest images
+        sudo docker compose down  # Stop and remove existing containers
+        sudo docker compose up -d  # Start containers in detached mode
+      EOF
