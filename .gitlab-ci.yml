@@ -5,7 +5,7 @@ variables:
   SSH_USER: com3014user
   SSH_HOST: 10.2.8.74
   SSH_PORT: 22
-  PROJECT_DIR: /home/your-vm-user/awt-coursework
+  PROJECT_DIR: /home/com3014user/awt-coursework
   GIT_REPO: https://gitlab.surrey.ac.uk/ag02566/workout-app.git
 
 deploy:
