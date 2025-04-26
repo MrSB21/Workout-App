@@ -20,23 +20,26 @@ deploy:
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
     - ssh-keyscan -p $SSH_PORT $SSH_HOST >> ~/.ssh/known_hosts
+    - ssh-keyscan gitlab.surrey.ac.uk >> ~/.ssh/known_hosts
 
   script:
-  - |
-    ssh -p $SSH_PORT $SSH_USER@$SSH_HOST "
-      set -e
+    - ssh -T git@gitlab.surrey.ac.uk  # Should return "Welcome to GitLab"
+    - ssh -p $SSH_PORT $SSH_USER@$SSH_HOST "git ls-remote $GIT_REPO"  # Check repo access
+    - |
+      ssh -p $SSH_PORT $SSH_USER@$SSH_HOST "
+        set -e
 
-      if [ ! -d \"$PROJECT_DIR/.git\" ]; then
-        git clone \"$GIT_REPO\" \"$PROJECT_DIR\"
-      else
+        if [ ! -d \"$PROJECT_DIR/.git\" ]; then
+          git clone \"$GIT_REPO\" \"$PROJECT_DIR\"
+        else
+          cd \"$PROJECT_DIR\"
+          git pull origin main
+        fi
+
         cd \"$PROJECT_DIR\"
-        git pull origin main
-      fi
-
-      cd \"$PROJECT_DIR\"
-      docker compose pull
-      docker compose down
-      docker compose up -d
-    "
+        docker compose pull
+        docker compose down
+        docker compose up -d
+      "
 
 
