@@ -15,28 +15,27 @@ deploy:
   before_script:
     - 'which ssh-agent || ( apt-get update -y && apt-get install openssh-client git -y )'
     - eval $(ssh-agent -s)
-    - chmod 600 "$SSH_PRIVATE_KEY"
-    - ssh-add "$SSH_PRIVATE_KEY"
     - mkdir -p ~/.ssh
+    - echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
+    - chmod 600 ~/.ssh/id_rsa
+    - ssh-add ~/.ssh/id_rsa
     - chmod 700 ~/.ssh
     - ssh-keyscan -p $SSH_PORT $SSH_HOST >> ~/.ssh/known_hosts
 
   script:
   - |
-    ssh -p $SSH_PORT $SSH_USER@$SSH_HOST <<'EOF'
+    ssh -p $SSH_PORT $SSH_USER@$SSH_HOST "
       set -e
 
-      # Clone or pull the repository
-      if [ ! -d "$PROJECT_DIR/.git" ]; then
-        git clone $GIT_REPO $PROJECT_DIR
+      if [ ! -d \"$PROJECT_DIR/.git\" ]; then
+        git clone \"$GIT_REPO\" \"$PROJECT_DIR\"
       else
-        cd $PROJECT_DIR
+        cd \"$PROJECT_DIR\"
         git pull origin main
       fi
 
-      cd $PROJECT_DIR
+      cd \"$PROJECT_DIR\"
       docker compose pull
       docker compose down
       docker compose up -d
-    EOF
-
+    "
