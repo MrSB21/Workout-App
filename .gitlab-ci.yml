@@ -7,12 +7,12 @@ variables:
   SSH_HOST: 10.2.8.74                 # e.g., 192.168.1.10 or my.server.com
   SSH_PORT: 22
   PROJECT_DIR: /home/your-vm-user/awt-coursework
-  GIT_REPO: https://gitlab.com/your-group/your-project.git  # Replace with your actual repo
+  GIT_REPO: https://gitlab.surrey.ac.uk/ag02566/workout-app.git # Replace with your actual repo
 
 deploy:
   stage: deploy
   tags:
-    - docker
+    - pages
   before_script:
     - 'which ssh-agent || ( apt-get update -y && apt-get install openssh-client git -y )'  # Ensure SSH and Git are installed
     - eval $(ssh-agent -s)  # Start the SSH agent
