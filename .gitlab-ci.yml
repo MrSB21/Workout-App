@@ -22,22 +22,21 @@ deploy:
     - ssh-keyscan -p $SSH_PORT $SSH_HOST >> ~/.ssh/known_hosts
 
   script:
-    - |
-      ssh -p $SSH_PORT $SSH_USER@$SSH_HOST <<EOF
-        set -e
+  - |
+    ssh -p $SSH_PORT $SSH_USER@$SSH_HOST <<'EOF'
+      set -e
 
-        sudo usermod -aG docker $USER || true
-        newgrp docker || true
-
-        if [ ! -d "$PROJECT_DIR" ]; then
-          git clone $GIT_REPO $PROJECT_DIR
-        else
-          cd $PROJECT_DIR
-          git pull origin main
-        fi
-
+      # Clone or pull the repository
+      if [ ! -d "$PROJECT_DIR/.git" ]; then
+        git clone $GIT_REPO $PROJECT_DIR
+      else
         cd $PROJECT_DIR
-        sudo docker compose pull
-        sudo docker compose down
-        sudo docker compose up -d
-      EOF
+        git pull origin main
+      fi
+
+      cd $PROJECT_DIR
+      docker compose pull
+      docker compose down
+      docker compose up -d
+    EOF
+
