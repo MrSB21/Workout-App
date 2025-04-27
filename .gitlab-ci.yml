@@ -6,13 +6,10 @@ variables:
   SSH_HOST: 10.2.8.74
   SSH_PORT: 22
   PROJECT_DIR: /home/com3014user/awt-coursework
-  GIT_REPO: git@gitlab.surrey.ac.uk:ag02566/workout-app.git
 
 deploy:
   stage: deploy
 
-  # Remove 'tags:' if you're using GitLab shared runners
-  # If you're using your own runner, make sure the correct tag is here
   tags:
     - pages
 
@@ -24,36 +21,29 @@ deploy:
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
     - ssh-keyscan -p $SSH_PORT $SSH_HOST >> ~/.ssh/known_hosts
-    - ssh-keyscan gitlab.surrey.ac.uk >> ~/.ssh/known_hosts
 
   script:
-    - echo "Checking SSH access to GitLab..."
-    - ssh -T git@gitlab.surrey.ac.uk
+    - echo "Connecting to VM and cloning repo using Deploy Token..."
 
-    - echo "Checking SSH access to VM and repo visibility..."
-    - ssh -p $SSH_PORT $SSH_USER@$SSH_HOST "git ls-remote $GIT_REPO"
-
-    - echo "Starting deployment on VM..."
     - |
       ssh -p $SSH_PORT $SSH_USER@$SSH_HOST "
-        set -e  # Exit if any command fails
+        set -e
 
-        echo 'Cloning or pulling latest code...'
+        echo 'Setting up environment...'
+
+        # If project directory does not exist, clone it
         if [ ! -d \"$PROJECT_DIR/.git\" ]; then
-          git clone \"$GIT_REPO\" \"$PROJECT_DIR\"
+          echo 'Cloning repo for the first time...'
+          git clone https://${DEPLOY_TOKEN_USERNAME}:${DEPLOY_TOKEN_PASSWORD}@gitlab.surrey.ac.uk/ag02566/workout-app.git \"$PROJECT_DIR\"
         else
+          echo 'Pulling latest changes...'
           cd \"$PROJECT_DIR\"
-          git pull origin main
+          git pull https://${DEPLOY_TOKEN_USERNAME}:${DEPLOY_TOKEN_PASSWORD}@gitlab.surrey.ac.uk/ag02566/workout-app.git main
         fi
 
+        echo 'Deploying with Docker Compose...'
         cd \"$PROJECT_DIR\"
-
-        echo 'Pulling latest Docker images...'
         docker compose pull --ignore-pull-failures
-
-        echo 'Stopping any existing containers...'
         docker compose down --remove-orphans
-
-        echo 'Starting new containers...'
         docker compose up -d --build
       "
