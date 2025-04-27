@@ -33,9 +33,10 @@ deploy:
         echo 'Cloning repo for the first time...'
         git clone https://${DEPLOY_TOKEN_USERNAME}:${DEPLOY_TOKEN_PASSWORD}@gitlab.surrey.ac.uk/ag02566/workout-app.git \"$PROJECT_DIR\"
       else
-        echo 'Pulling latest changes...'
+        echo 'Resetting to remote main branch...'
         cd \"$PROJECT_DIR\"
-        git pull https://${DEPLOY_TOKEN_USERNAME}:${DEPLOY_TOKEN_PASSWORD}@gitlab.surrey.ac.uk/ag02566/workout-app.git main
+        git fetch origin main
+        git reset --hard origin/main
       fi
 
       echo 'Deploying with docker-compose...'
@@ -44,3 +45,4 @@ deploy:
       docker-compose down
       docker-compose up -d --build
     "
+
