@@ -30,13 +30,13 @@ deploy:
       echo 'Setting up environment...'
 
       if [ ! -d \"$PROJECT_DIR/.git\" ]; then
-        echo 'Cloning repo for the first time...'
-        git clone https://${DEPLOY_TOKEN_USERNAME}:${DEPLOY_TOKEN_PASSWORD}@gitlab.surrey.ac.uk/ag02566/workout-app.git \"$PROJECT_DIR\"
+        echo 'Cloning dev branch for the first time...'
+        git clone --branch dev https://${DEPLOY_TOKEN_USERNAME}:${DEPLOY_TOKEN_PASSWORD}@gitlab.surrey.ac.uk/ag02566/workout-app.git \"$PROJECT_DIR\"
       else
-        echo 'Resetting to remote main branch...'
+        echo 'Fetching and resetting to remote dev branch...'
         cd \"$PROJECT_DIR\"
-        git fetch origin main
-        git reset --hard origin/main
+        git fetch origin dev
+        git reset --hard origin/dev
       fi
 
       echo 'Deploying with docker-compose...'
@@ -45,4 +45,5 @@ deploy:
       docker-compose down
       docker-compose up -d --build
     "
+
 
