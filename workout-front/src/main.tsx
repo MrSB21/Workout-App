@@ -12,6 +12,7 @@ import './index.css';
 import { DashboardLayout } from './layouts/dashboard';
 import { DashboardPage } from './pages/dashboard';
 import ProfilePage from './pages/dashboard/profile';
+import { NewWorkoutPage } from './pages/dashboard/new-workout';
 
 // ✅ Create TanStack Query Client
 const queryClient = new QueryClient();
@@ -42,6 +43,10 @@ const router = createBrowserRouter([
         path: 'profile',
         element: <ProfilePage />,
       },
+      {
+        path: 'new-workout',
+        element: <NewWorkoutPage />
+      }
     ],
   },
 ]);
