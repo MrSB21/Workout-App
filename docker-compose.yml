@@ -1,9 +1,9 @@
-version: '3.8'
+#version: '3.8'
 
 services:
   db:
-    image: postgres:15
-    restart: always
+    image: postgres:15.3
+    restart: "always"
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: password
@@ -18,9 +18,25 @@ services:
       retries: 5
       start_period: 10s
 
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    restart: "always"
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin123
+    ports:
+      - "5050:80"
+      - "5051:443"
+    volumes:
+      - pgadmin:/var/lib/pgadmin
+    depends_on:
+      - db
+      - user-db
+      - workout-db
+
   user-db:
     image: postgres:15
-    restart: always
+    restart: "always"
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: password
@@ -35,6 +51,23 @@ services:
       retries: 5
       start_period: 10s
 
+  workout-db:
+    image: postgres:15
+    restart: "always"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: workout_db
+    ports:
+      - "5434:5432"
+    volumes:
+      - workout_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD", "pg_isready", "-U", "postgres" ]
+      interval: 5s
+      retries: 5
+      start_period: 10s
+
   auth-service:
     build:
       context: ./services/auth-service
@@ -43,13 +76,31 @@ services:
       - "10000:5000"
     environment:
       ENV: development
-      DOCKER_RUN: True
+      DOCKER_RUN: 'true'
       DATABASE_URL: postgresql://postgres:password@db:5432/auth_db
     depends_on:
       db:
         condition: service_healthy
     volumes:
       - ./services/auth-service:/app
+      - /app/__pycache__/
+    command: uvicorn app.main:app --host 0.0.0.0 --port 5000 --reload
+
+  workout-service:
+    build:
+      context: ./services/workout-service
+      dockerfile: Dockerfile
+    ports:
+      - "10001:5000"
+    environment:
+      ENV: development
+      DOCKER_RUN: 'true'
+      DATABASE_URL: postgresql://postgres:password@workout-db:5432/workout_db
+    depends_on:
+      workout-db:
+        condition: service_healthy
+    volumes:
+      - ./services/workout-service:/app
       - /app/__pycache__/
     command: uvicorn app.main:app --host 0.0.0.0 --port 5000 --reload
 
@@ -61,7 +112,7 @@ services:
       - "8001:8001"
     environment:
       ENV: development
-      DOCKER_RUN: True
+      DOCKER_RUN: 'true'
       DATABASE_URL: postgresql://postgres:password@user-db:5432/userdb
     depends_on:
       user-db:
@@ -78,10 +129,13 @@ services:
     ports:
       - "5173:5173"
     environment:
-      - VITE_API_AUTH_URL=http://localhost:10000
-      - VITE_API_USER_URL=http://localhost:8001
+      VITE_API_URL: http://localhost:10000
+      VITE_USER_API_URL: http://localhost:8001
+      VITE_WORKOUT_API_URL: http://localhost:10001
     depends_on:
       - auth-service
+      - user-service
+      - workout-service
     volumes:
       - ./workout-front:/app
       - /app/node_modules/
@@ -92,3 +146,5 @@ services:
 volumes:
   postgres_data:
   user_postgres_data:
+  workout_postgres_data:
+  pgadmin:
