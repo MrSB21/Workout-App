@@ -76,7 +76,7 @@ services:
       - "10000:5000"
     environment:
       ENV: development
-      DOCKER_RUN: 'true'
+      DOCKER_RUN: "true"
       DATABASE_URL: postgresql://postgres:password@db:5432/auth_db
     depends_on:
       db:
@@ -112,7 +112,7 @@ services:
       - "8001:8001"
     environment:
       ENV: development
-      DOCKER_RUN: 'true'
+      DOCKER_RUN: "true"
       DATABASE_URL: postgresql://postgres:password@user-db:5432/userdb
     depends_on:
       user-db:
