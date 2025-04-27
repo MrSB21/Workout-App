@@ -10,8 +10,12 @@ variables:
 
 deploy:
   stage: deploy
+
+  # Remove 'tags:' if you're using GitLab shared runners
+  # If you're using your own runner, make sure the correct tag is here
   tags:
     - pages
+
   before_script:
     - 'which ssh-agent || ( apt-get update -y && apt-get install openssh-client git -y )'
     - eval $(ssh-agent -s)
@@ -23,12 +27,18 @@ deploy:
     - ssh-keyscan gitlab.surrey.ac.uk >> ~/.ssh/known_hosts
 
   script:
-    - ssh -T git@gitlab.surrey.ac.uk  # Should return "Welcome to GitLab"
-    - ssh -p $SSH_PORT $SSH_USER@$SSH_HOST "git ls-remote $GIT_REPO"  # Check repo access
+    - echo "Checking SSH access to GitLab..."
+    - ssh -T git@gitlab.surrey.ac.uk
+
+    - echo "Checking SSH access to VM and repo visibility..."
+    - ssh -p $SSH_PORT $SSH_USER@$SSH_HOST "git ls-remote $GIT_REPO"
+
+    - echo "Starting deployment on VM..."
     - |
       ssh -p $SSH_PORT $SSH_USER@$SSH_HOST "
-        set -e
+        set -e  # Exit if any command fails
 
+        echo 'Cloning or pulling latest code...'
         if [ ! -d \"$PROJECT_DIR/.git\" ]; then
           git clone \"$GIT_REPO\" \"$PROJECT_DIR\"
         else
@@ -37,9 +47,13 @@ deploy:
         fi
 
         cd \"$PROJECT_DIR\"
-        docker compose pull
-        docker compose down
-        docker compose up -d
+
+        echo 'Pulling latest Docker images...'
+        docker compose pull --ignore-pull-failures
+
+        echo 'Stopping any existing containers...'
+        docker compose down --remove-orphans
+
+        echo 'Starting new containers...'
+        docker compose up -d --build
       "
-
-
