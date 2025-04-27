@@ -23,27 +23,24 @@ deploy:
     - ssh-keyscan -p $SSH_PORT $SSH_HOST >> ~/.ssh/known_hosts
 
   script:
-    - echo "Connecting to VM and cloning repo using Deploy Token..."
+  - |
+    ssh -p $SSH_PORT $SSH_USER@$SSH_HOST "
+      set -e
 
-    - |
-      ssh -p $SSH_PORT $SSH_USER@$SSH_HOST "
-        set -e
+      echo 'Setting up environment...'
 
-        echo 'Setting up environment...'
-
-        # If project directory does not exist, clone it
-        if [ ! -d \"$PROJECT_DIR/.git\" ]; then
-          echo 'Cloning repo for the first time...'
-          git clone https://${DEPLOY_TOKEN_USERNAME}:${DEPLOY_TOKEN_PASSWORD}@gitlab.surrey.ac.uk/ag02566/workout-app.git \"$PROJECT_DIR\"
-        else
-          echo 'Pulling latest changes...'
-          cd \"$PROJECT_DIR\"
-          git pull https://${DEPLOY_TOKEN_USERNAME}:${DEPLOY_TOKEN_PASSWORD}@gitlab.surrey.ac.uk/ag02566/workout-app.git main
-        fi
-
-        echo 'Deploying with Docker Compose...'
+      if [ ! -d \"$PROJECT_DIR/.git\" ]; then
+        echo 'Cloning repo for the first time...'
+        git clone https://${DEPLOY_TOKEN_USERNAME}:${DEPLOY_TOKEN_PASSWORD}@gitlab.surrey.ac.uk/ag02566/workout-app.git \"$PROJECT_DIR\"
+      else
+        echo 'Pulling latest changes...'
         cd \"$PROJECT_DIR\"
-        docker compose pull --ignore-pull-failures
-        docker compose down --remove-orphans
-        docker compose up -d --build
-      "
+        git pull https://${DEPLOY_TOKEN_USERNAME}:${DEPLOY_TOKEN_PASSWORD}@gitlab.surrey.ac.uk/ag02566/workout-app.git main
+      fi
+
+      echo 'Deploying with docker-compose...'
+      cd \"$PROJECT_DIR\"
+      docker-compose pull
+      docker-compose down
+      docker-compose up -d --build
+    "
