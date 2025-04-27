@@ -127,7 +127,7 @@ services:
       context: ./workout-front
       dockerfile: Dockerfile
     ports:
-      - "80:5173"
+      - "8080:5173"
     environment:
       VITE_API_URL: http://localhost:10000
       VITE_USER_API_URL: http://localhost:8001
