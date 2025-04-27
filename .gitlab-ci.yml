@@ -1,13 +1,45 @@
-# You can override the included template(s) by including variable overrides
-# SAST customization: https://docs.gitlab.com/ee/user/application_security/sast/#customizing-the-sast-settings
-# Secret Detection customization: https://docs.gitlab.com/ee/user/application_security/secret_detection/pipeline/#customization
-# Dependency Scanning customization: https://docs.gitlab.com/ee/user/application_security/dependency_scanning/#customizing-the-dependency-scanning-settings
-# Container Scanning customization: https://docs.gitlab.com/ee/user/application_security/container_scanning/#customizing-the-container-scanning-settings
-# Note that environment variables can be set in several places
-# See https://docs.gitlab.com/ee/ci/variables/#cicd-variable-precedence
 stages:
-- test
-sast:
-  stage: test
-include:
-- template: Security/SAST.gitlab-ci.yml
+  - deploy
+
+variables:
+  SSH_USER: com3014user
+  SSH_HOST: 10.2.8.74
+  SSH_PORT: 22
+  PROJECT_DIR: /home/com3014user/awt-coursework
+  GIT_REPO: git@gitlab.surrey.ac.uk:ag02566/workout-app.git
+
+deploy:
+  stage: deploy
+  tags:
+    - pages
+  before_script:
+    - 'which ssh-agent || ( apt-get update -y && apt-get install openssh-client git -y )'
+    - eval $(ssh-agent -s)
+    - chmod 600 "$SSH_PRIVATE_KEY"
+    - ssh-add "$SSH_PRIVATE_KEY"
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - ssh-keyscan -p $SSH_PORT $SSH_HOST >> ~/.ssh/known_hosts
+    - ssh-keyscan gitlab.surrey.ac.uk >> ~/.ssh/known_hosts
+
+  script:
+    - ssh -T git@gitlab.surrey.ac.uk  # Should return "Welcome to GitLab"
+    - ssh -p $SSH_PORT $SSH_USER@$SSH_HOST "git ls-remote $GIT_REPO"  # Check repo access
+    - |
+      ssh -p $SSH_PORT $SSH_USER@$SSH_HOST "
+        set -e
+
+        if [ ! -d \"$PROJECT_DIR/.git\" ]; then
+          git clone \"$GIT_REPO\" \"$PROJECT_DIR\"
+        else
+          cd \"$PROJECT_DIR\"
+          git pull origin main
+        fi
+
+        cd \"$PROJECT_DIR\"
+        docker compose pull
+        docker compose down
+        docker compose up -d
+      "
+
+

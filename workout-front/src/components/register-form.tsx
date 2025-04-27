@@ -53,6 +53,12 @@ function RegisterForm({
         </div>
         <div className="grid gap-2">
           <div className="flex items-center">
+            <Label htmlFor="name">name</Label>
+          </div>
+          <Input id="name" name="name" required />
+        </div>
+        <div className="grid gap-2">
+          <div className="flex items-center">
             <Label htmlFor="password">Password</Label>
           </div>
           <Input id="password" name="password" type="password" required />
