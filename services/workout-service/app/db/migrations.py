@@ -1,47 +1,42 @@
-from sqlalchemy import text
-from . import engine, Base
+
+import logging
+from sqlalchemy import inspect, text
+from . import Base, engine
 import traceback
 
+# Import all your models here so they are registered with Base
+from ..models.exercise import Exercise
+from ..models.workout import Workout
+# Add imports for any other models...
+
+logging.basicConfig(level=logging.INFO)
+log = logging.getLogger(__name__)
+
 def run_migrations():
-    """Run database migrations to ensure schema is up to date"""
-    try:
-        print("Running database migrations...")
-        
-        # Check if video_url column exists in exercises table
-        with engine.connect() as conn:
-            # Check if exercises table exists
-            result = conn.execute(text(
-                "SELECT EXISTS (SELECT FROM information_schema.tables WHERE table_name = 'exercises')"
-            ))
-            table_exists = result.scalar()
-            
-            if table_exists:
-                # Check if video_url column exists
-                result = conn.execute(text(
-                    "SELECT EXISTS (SELECT FROM information_schema.columns WHERE table_name = 'exercises' AND column_name = 'video_url')"
-                ))
-                column_exists = result.scalar()
-                
-                if not column_exists:
-                    print("Adding video_url column to exercises table...")
-                    conn.execute(text(
-                        "ALTER TABLE exercises ADD COLUMN video_url VARCHAR"
-                    ))
-                    conn.commit()
-                    print("✅ Added video_url column successfully")
-                else:
-                    print("✅ video_url column already exists")
+    log.info("Running database migrations...")
+    inspector = inspect(engine)
+
+    # Check specifically for the 'exercises' table
+    if not inspector.has_table("exercises"):
+        log.info("Exercises table doesn't exist. Attempting to create all tables...")
+        try:
+            # Ensure all models are imported before calling create_all
+            Base.metadata.create_all(bind=engine)
+            log.info("✅ Base.metadata.create_all(bind=engine) executed.")
+            # Verify again after creation attempt
+            if inspector.has_table("exercises"):
+                 log.info("✅ Exercises table confirmed created.")
             else:
-                print("Exercises table doesn't exist yet, will be created with Base.metadata.create_all()")
-        
-        # Create all tables that don't exist yet
-        Base.metadata.create_all(bind=engine)
-        print("✅ Database schema is up to date")
-        return True
-    except Exception as e:
-        print(f"❌ Migration failed: {str(e)}")
-        print(traceback.format_exc())
-        return False
+                 log.error("❌ FAILED to create Exercises table after create_all call.")
+        except Exception as e:
+            log.error(f"❌ Error during Base.metadata.create_all: {e}", exc_info=True)
+            # Decide if you want to exit or raise here depending on desired behavior
+            raise # Re-raise the exception to potentially stop the entrypoint
+    else:
+        log.info("✅ Exercises table already exists.")
+        # Add checks for other tables or columns if needed for more complex migrations
+
+    log.info("✅ Database schema check finished.") # Changed message slightly
 
 if __name__ == "__main__":
     run_migrations()
