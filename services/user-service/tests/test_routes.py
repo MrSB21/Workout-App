@@ -10,7 +10,6 @@ from dotenv import load_dotenv
 import jwt
 client = TestClient(app)
 
-
 def test_decode_jwt_token_valid():
     token = jwt.encode({"sub": "123"}, SECRET_KEY, algorithm=ALGORITHM)
     user_id = decode_jwt_token(token)
@@ -50,14 +49,26 @@ def test_check_user_exists(monkeypatch):
 
 
 def test_get_user_found(monkeypatch):
-    mock_user = UserModel(id="1", username="testuser", email="a@b.com", hashed_password="x", name="Test")
+    mock_user = UserModel(
+        id="1",
+        username="testuser",
+        email="a@b.com",
+        hashed_password="x",
+        name="Test"
+    )
+
     mock_query = MagicMock()
     mock_query.filter.return_value.first.return_value = mock_user
-    app.dependency_overrides[get_db] = lambda: iter([MagicMock(query=lambda _: mock_query)])
+
+    mock_db = MagicMock()
+    mock_db.query = lambda _: mock_query
+
+    app.dependency_overrides[get_db] = lambda: mock_db
 
     response = client.get("/users/testuser")
     assert response.status_code == 200
     assert response.json()["username"] == "testuser"
+
 
 
 def test_create_user_success(monkeypatch):
@@ -68,7 +79,9 @@ def test_create_user_success(monkeypatch):
     mock_db.commit = lambda: None
     mock_db.refresh = lambda x: None
 
-    app.dependency_overrides[get_db] = lambda: iter([mock_db])
+    app.dependency_overrides[get_db] = lambda: mock_db 
+
+
 
     response = client.post("/users/", json={
         "username": "newuser",
