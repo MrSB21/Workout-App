@@ -39,11 +39,15 @@ deploy:
         git reset --hard origin/dev
       fi
 
+      echo 'Fixing entrypoint.sh permissions...'
+      chmod +x \"$PROJECT_DIR/services/workout-service/entrypoint.sh\"
+
       echo 'Deploying with docker-compose...'
       cd \"$PROJECT_DIR\"
       docker-compose pull
       docker-compose down
       docker-compose up -d --build
     "
+
 
 
