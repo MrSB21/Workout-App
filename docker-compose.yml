@@ -1,4 +1,4 @@
-#version: '3.8'
+version: '3.8'
 
 services:
   db:
@@ -33,6 +33,7 @@ services:
       - db
       - user-db
       - workout-db
+      - health-progress-db
 
   user-db:
     image: postgres:15
@@ -62,6 +63,23 @@ services:
       - "5434:5432"
     volumes:
       - workout_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD", "pg_isready", "-U", "postgres" ]
+      interval: 5s
+      retries: 5
+      start_period: 10s
+
+  health-progress-db:
+    image: postgres:13
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: healthdb
+    ports:
+      - "5435:5432"
+    volumes:
+      - health_pgdata:/var/lib/postgresql/data
     healthcheck:
       test: [ "CMD", "pg_isready", "-U", "postgres" ]
       interval: 5s
@@ -122,6 +140,22 @@ services:
       - /app/__pycache__/
     command: uvicorn app.main:app --host 0.0.0.0 --port 8001 --reload
 
+  health-progress-service:
+    build:
+      context: ./services/health-progress-service
+      dockerfile: Dockerfile
+    ports:
+      - "10002:8003"
+    environment:
+      DOCKER_RUN: "true"
+      DATABASE_URL: postgresql://postgres:postgres@health-progress-db:5432/healthdb
+    depends_on:
+      health-progress-db:
+        condition: service_healthy
+    volumes:
+      - ./services/health-progress-service:/app
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8003 --reload
+
   workout-front:
     build:
       context: ./workout-front
@@ -136,6 +170,7 @@ services:
       - auth-service
       - user-service
       - workout-service
+      - health-progress-service
     volumes:
       - ./workout-front:/app
       - /app/node_modules/
@@ -147,4 +182,5 @@ volumes:
   postgres_data:
   user_postgres_data:
   workout_postgres_data:
+  health_pgdata:
   pgadmin:
