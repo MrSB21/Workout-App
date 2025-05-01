@@ -13,6 +13,19 @@ deploy:
   tags:
     - pages
 
+  rules:
+    # Run on merge requests (for validation), but don’t deploy
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      when: always
+      allow_failure: true  # optional: won't block MR if it fails
+
+    # Only deploy when code is merged to dev
+    - if: '$CI_COMMIT_BRANCH == "dev"'
+      when: always
+
+    # Skip everything else
+    - when: never
+
   before_script:
     - 'which ssh-agent || ( apt-get update -y && apt-get install openssh-client git -y )'
     - eval $(ssh-agent -s)
@@ -24,6 +37,11 @@ deploy:
 
   script:
   - |
+    if [ "$CI_PIPELINE_SOURCE" = "merge_request_event" ]; then
+      echo "Merge request pipeline — skipping actual deployment."
+      exit 0
+    fi
+
     ssh -p $SSH_PORT $SSH_USER@$SSH_HOST "
       set -e
 
@@ -48,6 +66,3 @@ deploy:
       docker-compose down
       docker-compose up -d --build
     "
-
-
-
