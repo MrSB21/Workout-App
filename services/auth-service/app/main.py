@@ -27,7 +27,9 @@ app.add_middleware(
     allow_headers=["*"],  # Allow all headers
 )
 
-Base.metadata.create_all(bind=engine)
+if __name__ == "_main_":
+   
+    Base.metadata.create_all(bind=engine)
 
 app.include_router(api_router)
 
