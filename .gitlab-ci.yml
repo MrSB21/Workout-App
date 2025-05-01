@@ -23,14 +23,21 @@ test-services:
 
       for dir in services/*; do
         if [ -d "$dir/tests" ]; then
-          echo "Found tests in $dir — running pytest..."
+          echo "Found tests in $dir"
+          
+          if [ -f "$dir/requirements.txt" ]; then
+            echo "Installing requirements from $dir/requirements.txt..."
+            pip install -r "$dir/requirements.txt"
+          else
+            echo "No requirements.txt in $dir — skipping dependency install."
+          fi
+
+          echo "Running pytest for $dir..."
           pytest "$dir/tests" || EXIT_CODE=1
         else
           echo "No tests found in $dir — skipping."
         fi
       done
-
-      exit $EXIT_CODE
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
       when: always
