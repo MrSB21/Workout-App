@@ -1,4 +1,5 @@
 stages:
+  - test
   - deploy
 
 variables:
@@ -6,6 +7,34 @@ variables:
   SSH_HOST: 10.2.8.74
   SSH_PORT: 22
   PROJECT_DIR: /home/com3014user/awt-coursework
+
+test-services:
+  stage: test
+  image: python:3.10
+  before_script:
+    - pip install pytest
+  script:
+    - |
+      echo "Running tests for services with tests/ directory..."
+
+      EXIT_CODE=0
+
+      for dir in services/*; do
+        if [ -d "$dir/tests" ]; then
+          echo "Found tests in $dir — running pytest..."
+          pytest "$dir/tests" || EXIT_CODE=1
+        else
+          echo "No tests found in $dir — skipping."
+        fi
+      done
+
+      exit $EXIT_CODE
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      when: always
+    - if: '$CI_COMMIT_BRANCH == "dev"'
+      when: always
+    - when: never
 
 deploy:
   stage: deploy
