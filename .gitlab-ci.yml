@@ -1,4 +1,5 @@
 stages:
+  - test
   - deploy
 
 variables:
@@ -7,6 +8,43 @@ variables:
   SSH_PORT: 22
   PROJECT_DIR: /home/com3014user/awt-coursework
 
+test-services:
+  stage: test
+  tags: 
+    - pages
+  image: python:3.10
+  before_script:
+    - pip install pytest
+  script:
+    - |
+      echo "Running tests for services with tests/ directory..."
+
+      EXIT_CODE=0
+
+      for dir in services/*; do
+        if [ -d "$dir/tests" ]; then
+          echo "Found tests in $dir"
+          
+          if [ -f "$dir/requirements.txt" ]; then
+            echo "Installing requirements from $dir/requirements.txt..."
+            pip install -r "$dir/requirements.txt"
+          else
+            echo "No requirements.txt in $dir — skipping dependency install."
+          fi
+
+          echo "Running pytest for $dir..."
+          pytest "$dir/tests" || EXIT_CODE=1
+        else
+          echo "No tests found in $dir — skipping."
+        fi
+      done
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      when: always
+    - if: '$CI_COMMIT_BRANCH == "dev"'
+      when: always
+    - when: never
+
 deploy:
   stage: deploy
 
@@ -14,55 +52,59 @@ deploy:
     - pages
 
   rules:
-    # Run on merge requests (for validation), but don’t deploy
+    # Run on merge requests for validation (but skip actual deploy)
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
       when: always
-      allow_failure: true  # optional: won't block MR if it fails
+      allow_failure: true
 
-    # Only deploy when code is merged to dev
+    # Actually deploy only when pushing to dev
     - if: '$CI_COMMIT_BRANCH == "dev"'
       when: always
 
-    # Skip everything else
     - when: never
 
   before_script:
-    - 'which ssh-agent || ( apt-get update -y && apt-get install openssh-client git -y )'
-    - eval $(ssh-agent -s)
-    - chmod 600 "$SSH_PRIVATE_KEY"
-    - ssh-add "$SSH_PRIVATE_KEY"
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
     - ssh-keyscan -p $SSH_PORT $SSH_HOST >> ~/.ssh/known_hosts
 
-  script:
-  - |
-    if [ "$CI_PIPELINE_SOURCE" = "merge_request_event" ]; then
-      echo "Merge request pipeline — skipping actual deployment."
-      exit 0
-    fi
-
-    ssh -p $SSH_PORT $SSH_USER@$SSH_HOST "
-      set -e
-
-      echo 'Setting up environment...'
-
-      if [ ! -d \"$PROJECT_DIR/.git\" ]; then
-        echo 'Cloning dev branch for the first time...'
-        git clone --branch dev https://${DEPLOY_TOKEN_USERNAME}:${DEPLOY_TOKEN_PASSWORD}@gitlab.surrey.ac.uk/ag02566/workout-app.git \"$PROJECT_DIR\"
-      else
-        echo 'Fetching and resetting to remote dev branch...'
-        cd \"$PROJECT_DIR\"
-        git fetch origin dev
-        git reset --hard origin/dev
+    # Only try to use SSH if this is not a merge request
+    - |
+      if [ "$CI_PIPELINE_SOURCE" != "merge_request_event" ]; then
+        which ssh-agent || ( apt-get update -y && apt-get install openssh-client git -y )
+        eval $(ssh-agent -s)
+        chmod 600 "$SSH_PRIVATE_KEY"
+        ssh-add "$SSH_PRIVATE_KEY"
       fi
 
-      echo 'Fixing entrypoint.sh permissions...'
-      chmod +x \"$PROJECT_DIR/services/workout-service/entrypoint.sh\"
+  script:
+    - |
+      if [ "$CI_PIPELINE_SOURCE" = "merge_request_event" ]; then
+        echo "Merge request pipeline — skipping actual deployment steps."
+        exit 0
+      fi
 
-      echo 'Deploying with docker-compose...'
-      cd \"$PROJECT_DIR\"
-      docker-compose pull
-      docker-compose down
-      docker-compose up -d --build
-    "
+      ssh -p $SSH_PORT $SSH_USER@$SSH_HOST "
+        set -e
+
+        echo 'Setting up environment...'
+
+        if [ ! -d \"$PROJECT_DIR/.git\" ]; then
+          echo 'Cloning dev branch for the first time...'
+          git clone --branch dev https://${DEPLOY_TOKEN_USERNAME}:${DEPLOY_TOKEN_PASSWORD}@gitlab.surrey.ac.uk/ag02566/workout-app.git \"$PROJECT_DIR\"
+        else
+          echo 'Fetching and resetting to remote dev branch...'
+          cd \"$PROJECT_DIR\"
+          git fetch origin dev
+          git reset --hard origin/dev
+        fi
+
+        echo 'Fixing entrypoint.sh permissions...'
+        chmod +x \"$PROJECT_DIR/services/workout-service/entrypoint.sh\"
+
+        echo 'Deploying with docker-compose...'
+        cd \"$PROJECT_DIR\"
+        docker-compose pull
+        docker-compose down
+        docker-compose up -d --build
+      "
