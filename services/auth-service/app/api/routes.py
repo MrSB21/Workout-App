@@ -41,7 +41,7 @@ async def handle_login(login_data: LoginRequest, db: Session = Depends(get_db)):
                     detail="Invalid username or password"
                 )
             
-            user_data = response.json()
+            user_data = await response.json()
             stored_hashed_password = user_data.get("hashed_password")
             
             # Verify password
@@ -76,7 +76,7 @@ async def handle_login(login_data: LoginRequest, db: Session = Depends(get_db)):
                 "token_type": "bearer"
             }
     
-    except httpx.RequestError:
+    except (httpx.RequestError, httpx.HTTPError) as e:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="User service unavailable"
@@ -89,7 +89,7 @@ async def handle_register(register_data: RegisterRequest, db: Session = Depends(
         async with httpx.AsyncClient() as client:
             # Check if username already exists
             check_response = await client.get(f"{USER_SERVICE_URL}/users/check/{register_data.username}")
-            if check_response.status_code == 200 and check_response.json().get("exists"):
+            if check_response.status_code == 200 and (await check_response.json()).get("exists"):
                 raise HTTPException(
                     status_code=status.HTTP_400_BAD_REQUEST,
                     detail="Username already exists"
@@ -106,12 +106,13 @@ async def handle_register(register_data: RegisterRequest, db: Session = Depends(
             create_response = await client.post(f"{USER_SERVICE_URL}/users/", json=user_data)
             
             if create_response.status_code != 201:
+                status_code = int(create_response.status_code)
                 raise HTTPException(
-                    status_code=create_response.status_code,
+                    status_code=status_code,
                     detail="Failed to create user"
                 )
             
-            new_user = create_response.json()
+            new_user = await create_response.json()
             
             # Create tokens for the new user
             tokens = create_token(user_id=new_user.get("id"))
@@ -130,7 +131,7 @@ async def handle_register(register_data: RegisterRequest, db: Session = Depends(
                 "user_id": new_user.get("id")
             }
             
-    except httpx.RequestError:
+    except (httpx.RequestError, httpx.HTTPError) as e:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="User service unavailable"
