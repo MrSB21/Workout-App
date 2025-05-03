@@ -4,6 +4,11 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { motion } from "framer-motion";
+import { axiosClient } from "@/axiosClient";
+import { Goal } from "lucide-react";
+import { QueryClient, useQueryClient } from "@tanstack/react-query";
+
+
 
 const steps = ["Goals", "Generate Plan"];
 
@@ -15,6 +20,15 @@ function NewWorkoutPage() {
   const [plan, setPlan] = useState(null);
   const [loading, setLoading] = useState(false);
 
+  const queryClient = useQueryClient()
+
+  const userDetails = queryClient.getQueryData(['userDetails'])
+  console.log(userDetails);
+  
+  const userId = userDetails?.id;
+
+  const client = axiosClient('WORKOUT')
+
   const handleChange = (field) => (e) => {
     setUserData({ ...userData, [field]: e.target.value });
   };
@@ -22,11 +36,12 @@ function NewWorkoutPage() {
   const handleNext = async () => {
     if (step === steps.length - 1) {
       setLoading(true);
-      const res = await fetch("/api/generate-plan", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(userData),
-      });
+      const res = client.post(`workouts/goal?user_id=${userId}`, {
+        "goal" : userData.fitnessGoal
+      }).then((dt) => {
+        console.log(dt);
+        
+      })
       const data = await res.json();
       setPlan(data);
       setLoading(false);
@@ -50,8 +65,9 @@ function NewWorkoutPage() {
     <Label className="mb-2 block">Choose Your Fitness Goal</Label>
     <div className="grid grid-cols-2 gap-4">
       {[
-        { label: "Build Muscle", value: "build-muscle" },
-        { label: "Lose Weight", value: "lose-weight" },
+        { label: "Build Muscle", value: "Muscle Gain" },
+        { label: "Lose Weight", value: "Weight Loss" },
+        { label: "Body Recomposition", value: "Body Recomposition"}
       ].map((goal) => (
         <div
           key={goal.value}
