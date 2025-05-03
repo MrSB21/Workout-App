@@ -15,6 +15,7 @@ from app.db import Base, engine
 from app.api import api_router
 from sqlalchemy import text
 import app.models  # Import all models to register them with SQLAlchemy
+from fastapi.middleware.cors import CORSMiddleware
 
 # Configure logging
 logging.basicConfig(
@@ -28,6 +29,14 @@ app = FastAPI(
     title="Workout Service",
     description="API for managing user workouts and exercise routines",
     version="0.1.0"
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # Change to specific origins in production
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 # Add startup event AFTER app is defined
