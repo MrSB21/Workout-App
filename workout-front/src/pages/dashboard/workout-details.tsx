@@ -13,6 +13,28 @@ import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import { useEffect, useState } from "react"
 
+function getYouTubeEmbedUrl(url: string) {
+  try {
+    const parsed = new URL(url)
+
+    if (parsed.hostname.includes("youtu.be")) {
+      return `https://www.youtube.com/embed/${parsed.pathname.slice(1)}`
+    }
+
+    if (parsed.pathname.startsWith("/watch")) {
+      return `https://www.youtube.com/embed/${parsed.searchParams.get("v")}`
+    }
+
+    if (parsed.pathname.startsWith("/shorts")) {
+      return `https://www.youtube.com/embed/${parsed.pathname.split("/")[2]}`
+    }
+
+    return url
+  } catch {
+    return url
+  }
+}
+
 function WorkoutDetails() {
   const { id } = useParams()
   const workoutClient = axiosClient("WORKOUT")
@@ -57,7 +79,10 @@ function WorkoutDetails() {
   if (isLoading || !workout) return <div className="p-4">Loading...</div>
 
   const totalDurationSeconds = workout.duration_minutes * 60
-  const progressPercentage = Math.min((elapsedSeconds / totalDurationSeconds) * 100, 100)
+  const progressPercentage = Math.min(
+    (elapsedSeconds / totalDurationSeconds) * 100,
+    100
+  )
 
   const sortedExercises = [
     ...workout.exercises.filter((e: any) => !doneExerciseIds.includes(e.id)),
@@ -106,21 +131,25 @@ function WorkoutDetails() {
 
             <AccordionContent className="px-4 pb-4 space-y-2 text-sm">
               {exercise.description && (
-                <p><strong>Description:</strong> {exercise.description}</p>
+                <p>
+                  <strong>Description:</strong> {exercise.description}
+                </p>
               )}
               {exercise.muscle_group && (
-                <p><strong>Muscle Group:</strong> {exercise.muscle_group}</p>
+                <p>
+                  <strong>Muscle Group:</strong> {exercise.muscle_group}
+                </p>
               )}
               {exercise.difficulty && (
-                <p><strong>Difficulty:</strong> {exercise.difficulty}</p>
+                <p>
+                  <strong>Difficulty:</strong> {exercise.difficulty}
+                </p>
               )}
               {exercise.video_url && (
                 <div className="aspect-video mt-2">
                   <iframe
                     className="w-full h-full rounded-xl"
-                    src={exercise.video_url
-                      .replace("watch?v=", "embed/")
-                      .replace("youtu.be/", "youtube.com/embed/")}
+                    src={getYouTubeEmbedUrl(exercise.video_url)}
                     title={exercise.name}
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen
