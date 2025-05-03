@@ -35,7 +35,7 @@ const tabs: { title: string; icon: LucideIcon; url: string }[] = [
   {
     title: 'Workout',
     icon: Dumbbell,
-    url: '/dashboard/workout',
+    url: '/dashboard/workouts',
   },
   {
     title: 'Progress',
