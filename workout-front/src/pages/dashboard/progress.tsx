@@ -1,4 +1,5 @@
 import { HealthCard } from '@/components/progress/health-card';
+import { ProgressChart } from '@/components/progress/progress-chart';
 
 export default function ProgressPage() {
   return (
@@ -9,7 +10,7 @@ export default function ProgressPage() {
       <HealthCard height={170} weight={65} bmi={22.5} />
 
       {/*ProgressChart will be added later */}
-      {/* <ProgressChart /> */}
+      {<ProgressChart />}
     </div>
   );
 }
