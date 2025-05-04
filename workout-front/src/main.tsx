@@ -57,7 +57,7 @@ const router = createBrowserRouter([
       {
         path: 'workouts/:id',
         element: <WorkoutDetails />
-      }
+      },
       {
         path: 'progress',
         element: <ProgressPage />
