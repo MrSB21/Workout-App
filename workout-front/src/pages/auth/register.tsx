@@ -1,5 +1,5 @@
 import { RegisterForm } from '@/components/register-form';
-import { axiosClient} from '@/axiosClient';
+import { axiosClient } from '@/axiosClient';
 import { useNavigate } from 'react-router-dom';
 interface RegisterFormType {
   email: string;
@@ -8,10 +8,8 @@ interface RegisterFormType {
 }
 
 export default function RegisterPage() {
-
   const navigate = useNavigate();
   const client = axiosClient('AUTH');
-
 
   function registerUser(data: RegisterFormType) {
     console.log(data);

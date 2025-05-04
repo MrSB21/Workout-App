@@ -1,93 +1,93 @@
-import { useParams } from "react-router-dom"
-import { axiosClient } from "@/axiosClient"
-import { useQuery } from "@tanstack/react-query"
+import { useParams } from 'react-router-dom';
+import { axiosClient } from '@/axiosClient';
+import { useQuery } from '@tanstack/react-query';
 import {
   Accordion,
   AccordionItem,
   AccordionTrigger,
   AccordionContent,
-} from "@/components/ui/accordion"
-import { Checkbox } from "@/components/ui/checkbox"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Progress } from "@/components/ui/progress"
-import { useEffect, useState } from "react"
+} from '@/components/ui/accordion';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Progress } from '@/components/ui/progress';
+import { useEffect, useState } from 'react';
 
 function getYouTubeEmbedUrl(url: string) {
   try {
-    const parsed = new URL(url)
+    const parsed = new URL(url);
 
-    if (parsed.hostname.includes("youtu.be")) {
-      return `https://www.youtube.com/embed/${parsed.pathname.slice(1)}`
+    if (parsed.hostname.includes('youtu.be')) {
+      return `https://www.youtube.com/embed/${parsed.pathname.slice(1)}`;
     }
 
-    if (parsed.pathname.startsWith("/watch")) {
-      return `https://www.youtube.com/embed/${parsed.searchParams.get("v")}`
+    if (parsed.pathname.startsWith('/watch')) {
+      return `https://www.youtube.com/embed/${parsed.searchParams.get('v')}`;
     }
 
-    if (parsed.pathname.startsWith("/shorts")) {
-      return `https://www.youtube.com/embed/${parsed.pathname.split("/")[2]}`
+    if (parsed.pathname.startsWith('/shorts')) {
+      return `https://www.youtube.com/embed/${parsed.pathname.split('/')[2]}`;
     }
 
-    return url
+    return url;
   } catch {
-    return url
+    return url;
   }
 }
 
 function WorkoutDetails() {
-  const { id } = useParams()
-  const workoutClient = axiosClient("WORKOUT")
+  const { id } = useParams();
+  const workoutClient = axiosClient('WORKOUT');
 
   const { data: userDetails } = useQuery({
-    queryKey: ["userDetails"],
-  })
+    queryKey: ['userDetails'],
+  });
 
   const { data: workout, isLoading } = useQuery({
-    queryKey: ["workoutDetails", id],
+    queryKey: ['workoutDetails', id],
     queryFn: async () => {
       const response = await workoutClient.get(
         `workouts/${id}?user_id=${userDetails!.id}`
-      )
-      return response.data
+      );
+      return response.data;
     },
     enabled: !!userDetails?.id && !!id,
-  })
+  });
 
-  const [doneExerciseIds, setDoneExerciseIds] = useState<number[]>([])
-  const [started, setStarted] = useState(false)
-  const [elapsedSeconds, setElapsedSeconds] = useState(0)
+  const [doneExerciseIds, setDoneExerciseIds] = useState<number[]>([]);
+  const [started, setStarted] = useState(false);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
 
   const toggleDone = (exerciseId: number) => {
     setDoneExerciseIds((prev) =>
       prev.includes(exerciseId)
         ? prev.filter((id) => id !== exerciseId)
         : [...prev, exerciseId]
-    )
-  }
+    );
+  };
 
   useEffect(() => {
-    let interval: NodeJS.Timeout
+    let interval: NodeJS.Timeout;
     if (started) {
       interval = setInterval(() => {
-        setElapsedSeconds((prev) => prev + 1)
-      }, 1000)
+        setElapsedSeconds((prev) => prev + 1);
+      }, 1000);
     }
-    return () => clearInterval(interval)
-  }, [started])
+    return () => clearInterval(interval);
+  }, [started]);
 
-  if (isLoading || !workout) return <div className="p-4">Loading...</div>
+  if (isLoading || !workout) return <div className="p-4">Loading...</div>;
 
-  const totalDurationSeconds = workout.duration_minutes * 60
+  const totalDurationSeconds = workout.duration_minutes * 60;
   const progressPercentage = Math.min(
     (elapsedSeconds / totalDurationSeconds) * 100,
     100
-  )
+  );
 
   const sortedExercises = [
     ...workout.exercises.filter((e: any) => !doneExerciseIds.includes(e.id)),
     ...workout.exercises.filter((e: any) => doneExerciseIds.includes(e.id)),
-  ]
+  ];
 
   return (
     <div className="p-4 space-y-6">
@@ -107,7 +107,7 @@ function WorkoutDetails() {
             <div className="mt-4 space-y-2">
               <Progress value={progressPercentage} />
               <p className="text-sm text-muted-foreground">
-                {Math.floor(elapsedSeconds / 60)}m {elapsedSeconds % 60}s /{" "}
+                {Math.floor(elapsedSeconds / 60)}m {elapsedSeconds % 60}s /{' '}
                 {workout.duration_minutes}m
               </p>
             </div>
@@ -161,7 +161,7 @@ function WorkoutDetails() {
         ))}
       </Accordion>
     </div>
-  )
+  );
 }
 
-export { WorkoutDetails }
+export { WorkoutDetails };

@@ -30,7 +30,7 @@ function DashboardLayout() {
   const { data: userDetails, refetch } = useQuery({
     queryKey: ['userDetails'],
     queryFn: fetchUserDetails,
-    enabled: false
+    enabled: false,
   });
 
   useEffect(() => {

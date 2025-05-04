@@ -17,7 +17,7 @@ export function ProfileForm({ name, username, email }: ProfileFormProps) {
         {/* Name */}
         <div className="flex flex-col space-y-2">
           <Label htmlFor="name">Name</Label>
-          <Input id="name" name="name" value={name} readOnly/>
+          <Input id="name" name="name" value={name} readOnly />
         </div>
 
         {/* Last Name */}

@@ -56,7 +56,10 @@ export function NavMain({ items, navigate }: NavMainProps) {
         </SidebarMenu>
         <SidebarMenu>
           {items.map((item) => (
-            <SidebarMenuItem key={item.title} onClick={() => handleTabClick(item.url)}>
+            <SidebarMenuItem
+              key={item.title}
+              onClick={() => handleTabClick(item.url)}
+            >
               <SidebarMenuButton
                 tooltip={item.title}
                 className={`cursor-pointer ${activeTab === item.url ? 'bg-accent font-medium text-accent-foreground' : ''}`}

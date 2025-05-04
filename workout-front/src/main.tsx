@@ -48,19 +48,19 @@ const router = createBrowserRouter([
       },
       {
         path: 'new-workout',
-        element: <NewWorkoutPage />
+        element: <NewWorkoutPage />,
       },
       {
         path: 'workouts',
-        element: <WorkoutsPage />
+        element: <WorkoutsPage />,
       },
       {
         path: 'workouts/:id',
-        element: <WorkoutDetails />
+        element: <WorkoutDetails />,
       },
       {
         path: 'progress',
-        element: <ProgressPage />
+        element: <ProgressPage />,
       },
     ],
   },

@@ -50,7 +50,7 @@ const tabs: { title: string; icon: LucideIcon; url: string }[] = [
 ];
 
 function DashboardSidebar() {
-  const {theme, toggleTheme} = useTheme()
+  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
   const queryClient = useQueryClient();
@@ -60,12 +60,12 @@ function DashboardSidebar() {
     localStorage.removeItem('refresh_token');
     queryClient.removeQueries(['userDetails']);
     navigate('/auth/login');
-  }
+  };
 
   const handleClickOnTab = (url: string) => {
     if (url === '#') return;
     navigate(url);
-  }
+  };
 
   return (
     <Sidebar>
@@ -79,9 +79,7 @@ function DashboardSidebar() {
               variant="ghost"
               onClick={toggleTheme}
             >
-              {
-                theme === 'dark' ? (<Sun/>) : (<Moon/>)
-              }
+              {theme === 'dark' ? <Sun /> : <Moon />}
               <span className="sr-only">swith theme</span>
             </Button>
           </SidebarMenuItem>
@@ -91,7 +89,11 @@ function DashboardSidebar() {
         <NavMain items={tabs} navigate={handleClickOnTab} />
       </SidebarContent>
       <SidebarFooter>
-        <DashboardNavUser username={user?.username} email={user?.email} onLogout={handleLogOut} />
+        <DashboardNavUser
+          username={user?.username}
+          email={user?.email}
+          onLogout={handleLogOut}
+        />
       </SidebarFooter>
     </Sidebar>
   );

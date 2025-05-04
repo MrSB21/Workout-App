@@ -1,17 +1,16 @@
-import { axiosClient } from "@/axiosClient"
-import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Skeleton } from "@/components/ui/skeleton"
-import { useNavigate } from "react-router-dom"
-import { useEffect } from "react"
-
+import { axiosClient } from '@/axiosClient';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useNavigate } from 'react-router-dom';
+import { useEffect } from 'react';
 
 function WorkoutsPage() {
-  const client = axiosClient("WORKOUT")
-  const queryClient = useQueryClient()
-  const navigate = useNavigate()
+  const client = axiosClient('WORKOUT');
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
 
-  const userDetails = queryClient.getQueryData(['userDetails'])
+  const userDetails = queryClient.getQueryData(['userDetails']);
   const userId = userDetails?.id;
 
   const {
@@ -19,22 +18,22 @@ function WorkoutsPage() {
     isLoading,
     error,
   } = useQuery({
-    queryKey: ["workouts", userId],
+    queryKey: ['workouts', userId],
     queryFn: async () => {
       const response = await client.get(
         `workouts/?user_id=${userId}&skip=0&limit=100`
-      )
-      return response.data
+      );
+      return response.data;
     },
     staleTime: 1000 * 60 * 5, // 5 minutes
-  })
+  });
 
   // Optionally keep latest data fresh in background
   useEffect(() => {
     if (workouts) {
-      queryClient.setQueryData(["workouts", userId], workouts)
+      queryClient.setQueryData(['workouts', userId], workouts);
     }
-  }, [workouts, queryClient])
+  }, [workouts, queryClient]);
 
   if (isLoading) {
     return (
@@ -43,11 +42,11 @@ function WorkoutsPage() {
           <Skeleton key={i} className="h-24 w-full rounded-xl" />
         ))}
       </div>
-    )
+    );
   }
 
   if (error) {
-    return <div className="text-red-500 p-4">Failed to load workouts</div>
+    return <div className="text-red-500 p-4">Failed to load workouts</div>;
   }
 
   return (
@@ -63,15 +62,17 @@ function WorkoutsPage() {
           </CardHeader>
           <CardContent>
             <p className="text-sm text-muted-foreground">
-              {workout.description || "No description"}
+              {workout.description || 'No description'}
             </p>
-            <p className="text-sm mt-1">Duration: {workout.duration_minutes} mins</p>
+            <p className="text-sm mt-1">
+              Duration: {workout.duration_minutes} mins
+            </p>
             <p className="text-sm">Goal: {workout.goal}</p>
           </CardContent>
         </Card>
       ))}
     </div>
-  )
+  );
 }
 
-export { WorkoutsPage }
+export { WorkoutsPage };

@@ -1,14 +1,19 @@
-import { Label } from '@/components/ui/label'
-import { Dumbbell, Ruler, HeartPulse } from 'lucide-react'
+import { Label } from '@/components/ui/label';
+import { Dumbbell, Ruler, HeartPulse } from 'lucide-react';
 
 interface HealthCardProps {
-  height: number
-  weight: number
-  bmi: number
+  height: number;
+  weight: number;
+  bmi: number;
 }
 
 export function HealthCard({ height, weight, bmi }: HealthCardProps) {
-  const bmiColor = bmi < 18.5 ? 'text-yellow-400' : bmi <= 24.9 ? 'text-green-400' : 'text-red-400'
+  const bmiColor =
+    bmi < 18.5
+      ? 'text-yellow-400'
+      : bmi <= 24.9
+        ? 'text-green-400'
+        : 'text-red-400';
 
   return (
     <div className="bg-muted p-7 rounded-xl shadow-md w-full max-w-6xl mx-auto">
@@ -21,7 +26,9 @@ export function HealthCard({ height, weight, bmi }: HealthCardProps) {
             <Ruler className="h-4 w-4" />
             <Label>Height</Label>
           </div>
-          <div className="text-lg font-bold text-foreground mt-1">{height} cm</div>
+          <div className="text-lg font-bold text-foreground mt-1">
+            {height} cm
+          </div>
         </div>
 
         {/* Weight */}
@@ -30,7 +37,9 @@ export function HealthCard({ height, weight, bmi }: HealthCardProps) {
             <Dumbbell className="h-4 w-4" />
             <Label>Weight</Label>
           </div>
-          <div className="text-lg font-bold text-foreground mt-1">{weight} kg</div>
+          <div className="text-lg font-bold text-foreground mt-1">
+            {weight} kg
+          </div>
         </div>
 
         {/* BMI */}
@@ -43,5 +52,5 @@ export function HealthCard({ height, weight, bmi }: HealthCardProps) {
         </div>
       </div>
     </div>
-  )
+  );
 }

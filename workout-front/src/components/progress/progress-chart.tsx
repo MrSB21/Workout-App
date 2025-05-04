@@ -1,6 +1,6 @@
-'use client'
+'use client';
 
-import { Flame, Dumbbell, TrendingUp } from 'lucide-react'
+import { Flame, Dumbbell, TrendingUp } from 'lucide-react';
 import {
   Area,
   AreaChart,
@@ -10,7 +10,7 @@ import {
   Line,
   LineChart,
   XAxis,
-} from 'recharts'
+} from 'recharts';
 
 import {
   Card,
@@ -19,13 +19,13 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from '@/components/ui/card'
+} from '@/components/ui/card';
 import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
   type ChartConfig,
-} from '@/components/ui/chart'
+} from '@/components/ui/chart';
 
 // 🔹 Dummy chart data (replace with fetched data later)
 const weightData = [
@@ -41,7 +41,7 @@ const weightData = [
   { date: 'Oct', weight: 46 },
   { date: 'Nov', weight: 45 },
   { date: 'Dec', weight: 40 },
-]
+];
 
 const caloriesData = [
   { date: 'Jan', calories: 1200 },
@@ -56,7 +56,7 @@ const caloriesData = [
   { date: 'Oct', calories: 1800 },
   { date: 'Nov', calories: 1850 },
   { date: 'Dec', calories: 1900 },
-]
+];
 
 const workoutData = [
   { date: 'Jan', minutes: 100 },
@@ -71,7 +71,7 @@ const workoutData = [
   { date: 'Oct', minutes: 185 },
   { date: 'Nov', minutes: 190 },
   { date: 'Dec', minutes: 210 },
-]
+];
 
 const chartConfig = {
   weight: {
@@ -86,83 +86,127 @@ const chartConfig = {
     label: 'Workout Time (min)',
     color: 'hsl(var(--chart-3))',
   },
-} satisfies ChartConfig
+} satisfies ChartConfig;
 
 export function ProgressChart() {
   return (
     <div className="flex gap-6 items-stretch">
-  {/* Weight Chart */}
-  <div className="flex-1">
-    <Card className="h-full">
-      <CardHeader>
-        <CardTitle>Weight Trend</CardTitle>
-        <CardDescription>Showing your weight change over time</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <ChartContainer config={chartConfig}>
-          <AreaChart data={weightData} margin={{ left: 12, right: 12 }} width={600} height={200}>
-            <CartesianGrid vertical={false} />
-            <XAxis dataKey="date" tickLine={false} axisLine={false} tickMargin={8} />
-            <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="line" />} />
-            <Area
-              dataKey="weight"
-              type="monotone"
-              fill="var(--color-weight)"
-              fillOpacity={0.4}
-              stroke="var(--color-weight)"
-            />
-          </AreaChart>
-        </ChartContainer>
-      </CardContent>
-    </Card>
-  </div>
+      {/* Weight Chart */}
+      <div className="flex-1">
+        <Card className="h-full">
+          <CardHeader>
+            <CardTitle>Weight Trend</CardTitle>
+            <CardDescription>
+              Showing your weight change over time
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ChartContainer config={chartConfig}>
+              <AreaChart
+                data={weightData}
+                margin={{ left: 12, right: 12 }}
+                width={600}
+                height={200}
+              >
+                <CartesianGrid vertical={false} />
+                <XAxis
+                  dataKey="date"
+                  tickLine={false}
+                  axisLine={false}
+                  tickMargin={8}
+                />
+                <ChartTooltip
+                  cursor={false}
+                  content={<ChartTooltipContent indicator="line" />}
+                />
+                <Area
+                  dataKey="weight"
+                  type="monotone"
+                  fill="var(--color-weight)"
+                  fillOpacity={0.4}
+                  stroke="var(--color-weight)"
+                />
+              </AreaChart>
+            </ChartContainer>
+          </CardContent>
+        </Card>
+      </div>
 
-  {/* Calories Chart */}
-  <div className="flex-1">
-    <Card className="h-full">
-      <CardHeader>
-        <CardTitle>Calories Burned</CardTitle>
-        <CardDescription>Tracking calories burned monthly</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <ChartContainer config={chartConfig}>
-          <LineChart data={caloriesData} margin={{ left: 12, right: 12 }} width={600} height={200}>
-            <CartesianGrid vertical={false} />
-            <XAxis dataKey="date" tickLine={false} axisLine={false} tickMargin={8} />
-            <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="dot" />} />
-            <Line
-              dataKey="calories"
-              type="monotone"
-              stroke="var(--color-calories)"
-              dot={{ r: 4 }}
-              strokeWidth={2}
-            />
-          </LineChart>
-        </ChartContainer>
-      </CardContent>
-    </Card>
-  </div>
+      {/* Calories Chart */}
+      <div className="flex-1">
+        <Card className="h-full">
+          <CardHeader>
+            <CardTitle>Calories Burned</CardTitle>
+            <CardDescription>Tracking calories burned monthly</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ChartContainer config={chartConfig}>
+              <LineChart
+                data={caloriesData}
+                margin={{ left: 12, right: 12 }}
+                width={600}
+                height={200}
+              >
+                <CartesianGrid vertical={false} />
+                <XAxis
+                  dataKey="date"
+                  tickLine={false}
+                  axisLine={false}
+                  tickMargin={8}
+                />
+                <ChartTooltip
+                  cursor={false}
+                  content={<ChartTooltipContent indicator="dot" />}
+                />
+                <Line
+                  dataKey="calories"
+                  type="monotone"
+                  stroke="var(--color-calories)"
+                  dot={{ r: 4 }}
+                  strokeWidth={2}
+                />
+              </LineChart>
+            </ChartContainer>
+          </CardContent>
+        </Card>
+      </div>
 
-  {/* Workout Chart */}
-  <div className="flex-1">
-    <Card className="h-full">
-      <CardHeader>
-        <CardTitle>Workout Summary</CardTitle>
-        <CardDescription>Time spent working out each month</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <ChartContainer config={chartConfig}>
-          <BarChart data={workoutData} margin={{ left: 12, right: 12 }} width={600} height={200}>
-            <CartesianGrid vertical={false} />
-            <XAxis dataKey="date" tickLine={false} axisLine={false} tickMargin={8} />
-            <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="line" />} />
-            <Bar dataKey="minutes" fill="var(--color-minutes)" radius={[4, 4, 0, 0]} />
-          </BarChart>
-        </ChartContainer>
-      </CardContent>
-    </Card>
-  </div>
-</div>
-
-  )
+      {/* Workout Chart */}
+      <div className="flex-1">
+        <Card className="h-full">
+          <CardHeader>
+            <CardTitle>Workout Summary</CardTitle>
+            <CardDescription>Time spent working out each month</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ChartContainer config={chartConfig}>
+              <BarChart
+                data={workoutData}
+                margin={{ left: 12, right: 12 }}
+                width={600}
+                height={200}
+              >
+                <CartesianGrid vertical={false} />
+                <XAxis
+                  dataKey="date"
+                  tickLine={false}
+                  axisLine={false}
+                  tickMargin={8}
+                />
+                <ChartTooltip
+                  cursor={false}
+                  content={<ChartTooltipContent indicator="line" />}
+                />
+                <Bar
+                  dataKey="minutes"
+                  fill="var(--color-minutes)"
+                  radius={[4, 4, 0, 0]}
+                />
+              </BarChart>
+            </ChartContainer>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
 }

@@ -9,7 +9,7 @@ interface LoginUserForm {
   password: string;
 }
 
-const client = axiosClient('AUTH')
+const client = axiosClient('AUTH');
 
 function LoginPage() {
   const navigate = useNavigate();

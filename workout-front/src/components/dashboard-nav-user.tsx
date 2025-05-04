@@ -3,7 +3,15 @@ import { LogOut, UserCircle } from 'lucide-react';
 import { Button } from './ui/button';
 import { on } from 'events';
 
-function DashboardNavUser({username, email, onLogout}:{username: string, email: string, onLogout: () => void}) {
+function DashboardNavUser({
+  username,
+  email,
+  onLogout,
+}: {
+  username: string;
+  email: string;
+  onLogout: () => void;
+}) {
   return (
     <div className="">
       <SidebarMenu>
