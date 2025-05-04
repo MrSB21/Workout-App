@@ -51,10 +51,10 @@ export function ThemeProvider({
   }, [theme]);
 
   const toggleTheme = () => {
-    const newTheme = theme === 'dark' ? 'light' : 'dark'
+    const newTheme = theme === 'dark' ? 'light' : 'dark';
     localStorage.setItem(storageKey, newTheme);
-    setTheme(newTheme)
-  }
+    setTheme(newTheme);
+  };
 
   const value = {
     theme,
@@ -62,7 +62,7 @@ export function ThemeProvider({
       localStorage.setItem(storageKey, theme);
       setTheme(theme);
     },
-    toggleTheme
+    toggleTheme,
   };
 
   return (
