@@ -14,7 +14,7 @@ variables:
 
 test-services:
   stage: test
-  tags: 
+  tags:
     - pages
   image: python:3.10
   before_script:
@@ -28,7 +28,7 @@ test-services:
       for dir in services/*; do
         if [ -d "$dir/tests" ]; then
           echo "Found tests in $dir"
-          
+
           if [ -f "$dir/requirements.txt" ]; then
             echo "Installing requirements from $dir/requirements.txt..."
             pip install -r "$dir/requirements.txt"
@@ -84,12 +84,12 @@ deploy:
       fi
 
       echo "Generating .env for production..."
-      ssh -p $SSH_PORT $SSH_USER@$SSH_HOST "echo \"\
-VITE_API_AUTH_SERVICE_URL=$VITE_API_AUTH_SERVICE_URL
-VITE_API_USER_SERVICE_URL=$VITE_API_USER_SERVICE_URL
-VITE_API_WORKOUT_SERVICE_URL=$VITE_API_WORKOUT_SERVICE_URL
-VITE_API_PROGRESS_SERVICE_URL=$VITE_API_PROGRESS_SERVICE_URL
-\" > $PROJECT_DIR/.env"
+      ssh -p $SSH_PORT $SSH_USER@$SSH_HOST "cat > $PROJECT_DIR/.env <<'EOF'
+      VITE_API_AUTH_SERVICE_URL=$VITE_API_AUTH_SERVICE_URL
+      VITE_API_USER_SERVICE_URL=$VITE_API_USER_SERVICE_URL
+      VITE_API_WORKOUT_SERVICE_URL=$VITE_API_WORKOUT_SERVICE_URL
+      VITE_API_PROGRESS_SERVICE_URL=$VITE_API_PROGRESS_SERVICE_URL
+      EOF"
 
       ssh -p $SSH_PORT $SSH_USER@$SSH_HOST "
         set -e
