@@ -6,11 +6,15 @@ variables:
   SSH_USER: com3014user
   SSH_HOST: 10.2.8.74
   SSH_PORT: 22
+  VITE_API_AUTH_SERVICE_URL: http://10.2.8.74:80/api/v1/
+  VITE_API_USER_SERVICE_URL: http://10.2.8.74:80/api/v1/user
+  VITE_API_WORKOUT_SERVICE_URL: http://10.2.8.74:80/api/v1/
+  VITE_API_PROGRESS_SERVICE_URL: http://10.2.8.74:80/api/v1/
   PROJECT_DIR: /home/com3014user/awt-coursework
 
 test-services:
   stage: test
-  tags: 
+  tags:
     - pages
   image: python:3.10
   before_script:
@@ -24,7 +28,7 @@ test-services:
       for dir in services/*; do
         if [ -d "$dir/tests" ]; then
           echo "Found tests in $dir"
-          
+
           if [ -f "$dir/requirements.txt" ]; then
             echo "Installing requirements from $dir/requirements.txt..."
             pip install -r "$dir/requirements.txt"
@@ -47,17 +51,14 @@ test-services:
 
 deploy:
   stage: deploy
-
   tags:
     - pages
 
   rules:
-    # Run on merge requests for validation (but skip actual deploy)
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
       when: always
       allow_failure: true
 
-    # Actually deploy only when pushing to dev
     - if: '$CI_COMMIT_BRANCH == "dev"'
       when: always
 
@@ -67,8 +68,6 @@ deploy:
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
     - ssh-keyscan -p $SSH_PORT $SSH_HOST >> ~/.ssh/known_hosts
-
-    # Only try to use SSH if this is not a merge request
     - |
       if [ "$CI_PIPELINE_SOURCE" != "merge_request_event" ]; then
         which ssh-agent || ( apt-get update -y && apt-get install openssh-client git -y )
@@ -83,6 +82,14 @@ deploy:
         echo "Merge request pipeline — skipping actual deployment steps."
         exit 0
       fi
+
+      echo "Generating .env for production..."
+      ssh -p $SSH_PORT $SSH_USER@$SSH_HOST "cat > $PROJECT_DIR/.env <<'EOF'
+      VITE_API_AUTH_SERVICE_URL=$VITE_API_AUTH_SERVICE_URL
+      VITE_API_USER_SERVICE_URL=$VITE_API_USER_SERVICE_URL
+      VITE_API_WORKOUT_SERVICE_URL=$VITE_API_WORKOUT_SERVICE_URL
+      VITE_API_PROGRESS_SERVICE_URL=$VITE_API_PROGRESS_SERVICE_URL
+      EOF"
 
       ssh -p $SSH_PORT $SSH_USER@$SSH_HOST "
         set -e

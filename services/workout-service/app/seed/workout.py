@@ -5,12 +5,12 @@ from app.db import SessionLocal
 from sqlalchemy.orm import Session
 
 # URL to fetch users from user-service (Docker network name)
-USER_SERVICE_URL = "http://user-service:8001/users"
+USER_SERVICE_URL = "http://user-service:8001/api/v1/user/"
 
 # Fetch all user IDs from the user microservice
 def get_user_ids():
     try:
-        response = requests.get(USER_SERVICE_URL, timeout=5)
+        response = requests.get(f"{USER_SERVICE_URL}/users", timeout=5)
         response.raise_for_status()
         users = response.json()
         return [user["id"] for user in users if "id" in user]

@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react';
 import { ProfileForm } from '@/components/profile/profile-form';
-import axios from 'axios';
+import { axiosClient } from '@/axiosClient';
 // import { PasswordForm } from '@/components/profile/password-form';
 
 export default function ProfilePage() {
   const [profile, setProfile] = useState({ name: '', username: '', email: '' });
+  const client = axiosClient('USER');
 
   useEffect(() => {
     const token = localStorage.getItem('access_token');
-    axios
-      .get('http://localhost:8001/users/details', {
+    client
+      .get('/users/details', {
         headers: { Authorization: `Bearer ${token}` },
       })
       .then((res) => setProfile(res.data))

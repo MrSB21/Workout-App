@@ -16,7 +16,7 @@ function LoginPage() {
 
   const handleLogin = (data: LoginUserForm) => {
     console.log(data);
-    client.post('/login', data).then((res) => {
+    client.post('/auth/login', data).then((res) => {
       console.log(res);
       if (res.data && res.data.access_token && res.data.refresh_token) {
         localStorage.setItem('access_token', res.data.access_token);

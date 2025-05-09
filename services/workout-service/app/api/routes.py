@@ -15,7 +15,7 @@ logger = logging.getLogger(__name__)
 logger.setLevel(logging.DEBUG)
 
 # Initialize router
-router = APIRouter(prefix="/workouts", tags=["workouts"])
+router = APIRouter(prefix="/api/v1/workouts", tags=["workouts"])
 
 # ─── Enum for Goal Filtering ─────────────────────────
 class Goal(str, Enum):

@@ -14,7 +14,7 @@ Routes:
     - GET /example: Returns a simple message indicating the service is running.
 """
 
-router = APIRouter()
+router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
 
 class LoginRequest(BaseModel):
     username: str
@@ -26,7 +26,7 @@ class RegisterRequest(BaseModel):
     email: str
     name: str
 
-USER_SERVICE_URL = 'http://user-service:8001'
+USER_SERVICE_URL = 'http://user-service:8001/api/v1/user'
 
 @router.post('/login')
 async def handle_login(login_data: LoginRequest, db: Session = Depends(get_db)):
