@@ -163,9 +163,10 @@ services:
     ports:
       - "8080:5173"
     environment:
-      VITE_API_URL: http://localhost:10000
-      VITE_USER_API_URL: http://localhost:8001
-      VITE_WORKOUT_API_URL: http://localhost:10001
+      VITE_API_AUTH_SERVICE_URL: http://auth-service:5000
+      VITE_API_USER_SERVICE_URL: http://user-service:8001
+      VITE_API_WORKOUT_SERVICE_URL: http://workout-service:5000
+      VITE_API_PROGRESS_SERVICE_URL: http://health-progress-service:8003
     depends_on:
       - auth-service
       - user-service
