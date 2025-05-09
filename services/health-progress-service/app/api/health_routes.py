@@ -5,7 +5,7 @@ from app.models import Health
 from app.schemas import HealthIn, HealthOut
 from app.utils import calculate_bmi  # If utils is created
 
-router = APIRouter()
+router = APIRouter(prefix="/api/v1/health", tags=["health"])
 
 # Create a new health profile for a user
 @router.post("/health", response_model=HealthOut, status_code=201)

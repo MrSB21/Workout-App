@@ -11,7 +11,7 @@ from app.schemas.user import UserCreate, UserOut
 ALGORITHM = 'HS256'
 SECRET_KEY = 'THISISANIMPORTANTKEYWESHOULDKEEPTHISSAF3'
 
-router = APIRouter()
+router = APIRouter(prefix="/api/v1/user", tags=["user"])
 
 def decode_jwt_token(token: str) -> str:
     """

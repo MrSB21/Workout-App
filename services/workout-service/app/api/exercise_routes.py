@@ -9,7 +9,7 @@ logger = logging.getLogger(__name__)
 logger.setLevel(logging.DEBUG)
 
 # Define router at the top
-router = APIRouter(prefix="/exercises", tags=["exercises"])
+router = APIRouter(prefix="/api/v1/exercises", tags=["exercises"])
 
 @router.get("/", response_model=List[ExerciseResponse])
 async def get_exercises(

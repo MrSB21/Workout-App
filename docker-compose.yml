@@ -162,11 +162,8 @@ services:
       dockerfile: Dockerfile
     ports:
       - "8080:5173"
-    environment:
-      VITE_API_AUTH_SERVICE_URL: http://auth-service:5000
-      VITE_API_USER_SERVICE_URL: http://user-service:8001
-      VITE_API_WORKOUT_SERVICE_URL: http://workout-service:5000
-      VITE_API_PROGRESS_SERVICE_URL: http://health-progress-service:8003
+    env_file:
+      - .env
     depends_on:
       - auth-service
       - user-service
