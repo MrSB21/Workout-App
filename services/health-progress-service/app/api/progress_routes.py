@@ -6,7 +6,7 @@ from app.db import get_db
 from app.models import Progress, Health
 from app.schemas import ProgressIn, ProgressOut
 
-router = APIRouter()
+router = APIRouter(prefix="/api/v1/health", tags=["progress"])
 
 
 # Add a new progress entry (like weight or calories)
