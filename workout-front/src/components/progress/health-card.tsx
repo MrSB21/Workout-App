@@ -16,10 +16,10 @@ export function HealthCard({ height, weight, bmi }: HealthCardProps) {
         : 'text-red-400';
 
   return (
-    <div className="bg-muted p-7 rounded-xl shadow-md w-full max-w-6xl mx-auto">
+    <div className="bg-muted p-7 rounded-xl shadow-md w-full mx-auto">
       <h2 className="text-xl font-semibold text-start mb-4">Health Overview</h2>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-23">
+      <div className="flex items-center justify-between">
         {/* Height */}
         <div className="flex flex-col items-start">
           <div className="flex items-center gap-2 text-muted-foreground">
