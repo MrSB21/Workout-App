@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { motion } from 'framer-motion';
 import { axiosClient } from '@/axiosClient';
+import { useNavigate } from 'react-router-dom';
 import { Goal } from 'lucide-react';
 import { QueryClient, useQueryClient } from '@tanstack/react-query';
 
@@ -17,6 +18,7 @@ function NewWorkoutPage() {
   });
   const [plan, setPlan] = useState(null);
   const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
 
   const queryClient = useQueryClient();
 
@@ -39,7 +41,7 @@ function NewWorkoutPage() {
           goal: userData.fitnessGoal,
         })
         .then((dt) => {
-          console.log(dt);
+          navigate(`/dashboard/workouts/${dt.data.id}`);
         });
       const data = await res.json();
       setPlan(data);
