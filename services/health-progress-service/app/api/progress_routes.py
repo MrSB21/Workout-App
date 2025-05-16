@@ -127,6 +127,22 @@ def get_year_range():
     end = datetime(year=now.year, month=12, day=31, hour=23, minute=59, second=59)
     return start, end
 
+def get_weekly_data_by_max(records: List[Progress]) -> List[Dict[str, Any]]:
+    daily = defaultdict(list)
+    for record in records:
+        day = record.datetime.strftime("%A")
+        daily[day].append(record.value)
+
+    return [{"date": day, "value": max(daily[day]) if daily[day] else 0} for day in WEEKDAYS]
+
+def get_monthly_data_by_max(records: List[Progress]) -> List[Dict[str, Any]]:
+    monthly = defaultdict(list)
+    for record in records:
+        month = record.datetime.strftime("%B")
+        monthly[month].append(record.value)
+
+    return [{"date": month, "value": max(monthly[month]) if monthly[month] else 0} for month in MONTHS]
+
 # === Main Endpoint ===
 @router.get("/progress-base/{user_id}")
 def get_all_progress(
@@ -175,9 +191,11 @@ def get_all_types_progress(
     if period == "week":
         start, end = get_week_range()
         aggregator = get_weekly_data
+        aggregator_max = get_weekly_data_by_max
     elif period == "monthly":
         start, end = get_year_range()
         aggregator = get_monthly_data
+        aggregator_max = get_monthly_data_by_max
     else:
         raise HTTPException(status_code=400, detail="Unsupported period. Use 'week' or 'monthly'.")
 
@@ -187,7 +205,10 @@ def get_all_types_progress(
 
     for progress_type in progress_types:
         records = build_progress_query(db, user_id, progress_type, start, end)
-        results[progress_type] = aggregator(records)
+        if progress_type == "weight":
+            results[progress_type] = aggregator_max(records)
+        else:
+            results[progress_type] = aggregator(records)
 
     return {
         "user_id": user_id,
