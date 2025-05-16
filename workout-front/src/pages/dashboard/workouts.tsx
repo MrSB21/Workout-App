@@ -1,7 +1,8 @@
 import { axiosClient } from '@/axiosClient';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
 import { useEffect } from 'react';
 
@@ -25,10 +26,10 @@ function WorkoutsPage() {
       );
       return response.data;
     },
-    staleTime: 1000 * 60 * 5, // 5 minutes
+    staleTime: 1000 * 60 * 5,
+    enabled: !!userId,
   });
 
-  // Optionally keep latest data fresh in background
   useEffect(() => {
     if (workouts) {
       queryClient.setQueryData(['workouts', userId], workouts);
@@ -49,9 +50,34 @@ function WorkoutsPage() {
     return <div className="text-red-500 p-4">Failed to load workouts</div>;
   }
 
+  if (!workouts || workouts.length === 0) {
+    return (
+      <div className="p-4">
+        <Card className="bg-background border-dashed border-2 border-primary shadow-sm">
+          <CardHeader className="text-center">
+            <CardTitle className="text-xl font-semibold text-primary">
+              No Workouts Yet
+            </CardTitle>
+            <CardDescription className="text-sm text-muted-foreground">
+              Start building your fitness routine today.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col items-center justify-center space-y-4">
+            <p className="text-center text-sm text-muted-foreground">
+              You haven't created any workouts yet.
+            </p>
+            <Button onClick={() => navigate('/dashboard/new-workout')}>
+              Create Workout
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
   return (
     <div className="grid gap-4 p-4">
-      {workouts?.map((workout: any) => (
+      {workouts.map((workout: any) => (
         <Card
           key={workout.id}
           className="cursor-pointer"
