@@ -25,6 +25,7 @@ class Exercise(Base):
     muscle_group = Column(String)
     difficulty = Column(String)
     video_url = Column(String, nullable=True)  # Add this line if it's missing
+    calorie = Column(Integer, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
@@ -37,6 +38,7 @@ class ExerciseBase(BaseModel):
     muscle_group: Optional[str] = None
     difficulty: Optional[str] = None
     video_url: Optional[str] = None
+    calorie: Optional[int] = None
 
 class ExerciseCreate(ExerciseBase):
     pass
