@@ -1,122 +1,143 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
-import { motion } from 'framer-motion';
 import { axiosClient } from '@/axiosClient';
 import { useNavigate } from 'react-router-dom';
-import { Goal } from 'lucide-react';
-import { QueryClient, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
+import { motion } from 'framer-motion';
+import { Dumbbell, Flame, Repeat } from 'lucide-react';
 
 const steps = ['Goals', 'Generate Plan'];
 
+const goals = [
+  { label: 'Build Muscle', value: 'Muscle Gain', icon: <Dumbbell className="w-6 h-6" /> },
+  { label: 'Lose Weight', value: 'Weight Loss', icon: <Flame className="w-6 h-6" /> },
+  { label: 'Body Recomposition', value: 'Body Recomposition', icon: <Repeat className="w-6 h-6" /> },
+];
+
 function NewWorkoutPage() {
   const [step, setStep] = useState(0);
-  const [userData, setUserData] = useState({
-    fitnessGoal: '',
-  });
+  const [userData, setUserData] = useState({ fitnessGoal: '' });
   const [plan, setPlan] = useState(null);
   const [loading, setLoading] = useState(false);
+
   const navigate = useNavigate();
-
   const queryClient = useQueryClient();
-
   const userDetails = queryClient.getQueryData(['userDetails']);
-  console.log(userDetails);
-
   const userId = userDetails?.id;
 
   const client = axiosClient('WORKOUT');
 
-  const handleChange = (field) => (e) => {
-    setUserData({ ...userData, [field]: e.target.value });
-  };
-
   const handleNext = async () => {
     if (step === steps.length - 1) {
       setLoading(true);
-      const res = client
-        .post(`workouts/goal?user_id=${userId}`, {
+      try {
+        const res = await client.post(`workouts/goal?user_id=${userId}`, {
           goal: userData.fitnessGoal,
-        })
-        .then((dt) => {
-          navigate(`/dashboard/workouts/${dt.data.id}`);
         });
-      const data = await res.json();
-      setPlan(data);
-      setLoading(false);
+        navigate(`/dashboard/workouts/${res.data.id}`);
+      } catch (err) {
+        console.error('Error generating plan:', err);
+      } finally {
+        setLoading(false);
+      }
     } else {
       setStep(step + 1);
     }
   };
 
-  const handleBack = () => {
-    setStep(step - 1);
-  };
+  const handleBack = () => setStep(step - 1);
 
   return (
-    <div className="max-w-xl mx-auto p-4">
-      <h1 className="text-2xl font-bold mb-4">Create Your Workout Plan</h1>
+    <div className="max-w-xl mx-auto p-6">
+      <h1 className="text-3xl font-bold mb-2 text-center">Create Your Workout Plan</h1>
+      <p className="text-muted-foreground text-center mb-6">Personalized to your fitness goal</p>
+
+      {/* Step Indicators */}
+      <div className="flex items-center justify-center mb-6 gap-3">
+        {steps.map((_, index) => (
+          <div
+            key={index}
+            className={`w-3 h-3 rounded-full transition-all ${
+              step === index ? 'bg-primary scale-110' : 'bg-muted-foreground/30'
+            }`}
+          />
+        ))}
+      </div>
+
       <Card>
-        <CardContent className="p-6">
-          {step === 0 && (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-              <Label className="mb-2 block">Choose Your Fitness Goal</Label>
-              <div className="grid grid-cols-2 gap-4">
-                {[
-                  { label: 'Build Muscle', value: 'Muscle Gain' },
-                  { label: 'Lose Weight', value: 'Weight Loss' },
-                  { label: 'Body Recomposition', value: 'Body Recomposition' },
-                ].map((goal) => (
-                  <div
-                    key={goal.value}
-                    onClick={() =>
-                      setUserData((prev) => ({
-                        ...prev,
-                        fitnessGoal: goal.value,
-                      }))
-                    }
-                    className={`cursor-pointer p-6 rounded-2xl text-center border transition-colors ${
-                      userData.fitnessGoal === goal.value
-                        ? 'bg-accent font-medium text-accent-foreground'
-                        : 'bg-muted hover:bg-muted/80'
-                    }`}
-                  >
-                    {goal.label}
+        <motion.div
+          key={step}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3 }}
+        >
+          <CardContent className="p-6">
+            {/* Step 1: Select Goal */}
+            {step === 0 && (
+              <>
+                <Label className="mb-2 block text-sm font-medium">
+                  Choose Your Fitness Goal
+                </Label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-2">
+                  {goals.map((goal) => (
+                    <div
+                      key={goal.value}
+                      onClick={() =>
+                        setUserData((prev) => ({ ...prev, fitnessGoal: goal.value }))
+                      }
+                      className={`cursor-pointer p-5 rounded-xl text-center border transition-all space-y-2 ${
+                        userData.fitnessGoal === goal.value
+                          ? 'bg-accent text-accent-foreground font-medium shadow'
+                          : 'bg-muted hover:bg-muted/80'
+                      }`}
+                    >
+                      <div className="flex justify-center text-primary">{goal.icon}</div>
+                      <p>{goal.label}</p>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+
+            {/* Step 2: Generate Plan */}
+            {step === 1 && (
+              <div className="mt-2">
+                {loading ? (
+                  <p className="text-muted-foreground text-center">⏳ Generating plan...</p>
+                ) : plan ? (
+                  <div className="bg-muted p-4 rounded-xl whitespace-pre-wrap text-sm max-h-64 overflow-auto">
+                    {JSON.stringify(plan, null, 2)}
                   </div>
-                ))}
+                ) : (
+                  <p className="text-muted-foreground text-center">
+                    Click "Generate" to create your personalized workout plan.
+                  </p>
+                )}
               </div>
-            </motion.div>
-          )}
+            )}
 
-          {step === 1 && (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-              {loading ? (
-                <p>Generating plan...</p>
-              ) : plan ? (
-                <pre className="bg-muted p-4 rounded-xl whitespace-pre-wrap">
-                  {JSON.stringify(plan, null, 2)}
-                </pre>
-              ) : (
-                <p>Click next to generate your plan.</p>
-              )}
-            </motion.div>
-          )}
-
-          <div className="flex justify-between mt-6">
-            <Button
-              className="cursor-pointer"
-              onClick={handleBack}
-              disabled={step === 0}
-            >
-              Back
-            </Button>
-            <Button className="cursor-pointer" onClick={handleNext}>
-              {step === steps.length - 1 ? 'Generate' : 'Next'}
-            </Button>
-          </div>
-        </CardContent>
+            {/* Navigation Buttons */}
+            <div className="flex justify-between mt-8">
+              <Button variant="outline" onClick={handleBack} disabled={step === 0}>
+                Back
+              </Button>
+              <Button
+                onClick={handleNext}
+                disabled={step === 0 && !userData.fitnessGoal}
+              >
+                {step === steps.length - 1 ? 'Generate Plan' : 'Next'}
+              </Button>
+            </div>
+          </CardContent>
+        </motion.div>
       </Card>
     </div>
   );
