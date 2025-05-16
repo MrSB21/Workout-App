@@ -1,10 +1,17 @@
 import { axiosClient } from '@/axiosClient';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
 import { useEffect } from 'react';
+import { Dumbbell, Clock, Target } from 'lucide-react';
 
 function WorkoutsPage() {
   const client = axiosClient('WORKOUT');
@@ -38,36 +45,36 @@ function WorkoutsPage() {
 
   if (isLoading) {
     return (
-      <div className="grid gap-4 p-4">
+      <div className="grid gap-4 p-6">
         {[...Array(2)].map((_, i) => (
-          <Skeleton key={i} className="h-24 w-full rounded-xl" />
+          <Skeleton key={i} className="h-32 w-full rounded-2xl" />
         ))}
       </div>
     );
   }
 
   if (error) {
-    return <div className="text-red-500 p-4">Failed to load workouts</div>;
+    return <div className="text-red-500 p-6">Failed to load workouts</div>;
   }
 
   if (!workouts || workouts.length === 0) {
     return (
-      <div className="p-4">
-        <Card className="bg-background border-dashed border-2 border-primary shadow-sm">
+      <div className="p-6">
+        <Card className="bg-muted border-dashed border-2 border-primary shadow-sm">
           <CardHeader className="text-center">
-            <CardTitle className="text-xl font-semibold text-primary">
+            <CardTitle className="text-2xl font-bold text-primary">
               No Workouts Yet
             </CardTitle>
-            <CardDescription className="text-sm text-muted-foreground">
+            <CardDescription className="text-sm text-muted-foreground mt-2">
               Start building your fitness routine today.
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col items-center justify-center space-y-4">
             <p className="text-center text-sm text-muted-foreground">
-              You haven't created any workouts yet.
+              You haven’t created any workouts yet. Let’s get you started.
             </p>
             <Button onClick={() => navigate('/dashboard/new-workout')}>
-              Create Workout
+              + Create Workout
             </Button>
           </CardContent>
         </Card>
@@ -76,27 +83,36 @@ function WorkoutsPage() {
   }
 
   return (
-    <div className="grid gap-4 p-4">
-      {workouts.map((workout: any) => (
-        <Card
-          key={workout.id}
-          className="cursor-pointer"
-          onClick={() => navigate(`/dashboard/workouts/${workout.id}`)}
-        >
-          <CardHeader>
-            <CardTitle>{workout.name}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground">
-              {workout.description || 'No description'}
-            </p>
-            <p className="text-sm mt-1">
-              Duration: {workout.duration_minutes} mins
-            </p>
-            <p className="text-sm">Goal: {workout.goal}</p>
-          </CardContent>
-        </Card>
-      ))}
+    <div className="p-6">
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {workouts.map((workout: any) => (
+          <Card
+            key={workout.id}
+            onClick={() => navigate(`/dashboard/workouts/${workout.id}`)}
+            className="hover:shadow-md transition-shadow duration-200 cursor-pointer border border-border rounded-2xl"
+          >
+            <CardHeader>
+              <CardTitle className="text-xl font-semibold flex items-center gap-2">
+                <Dumbbell className="w-5 h-5 text-primary" />
+                {workout.name}
+              </CardTitle>
+              <CardDescription>
+                {workout.description || 'No description'}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-2 mt-2">
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Clock className="w-4 h-4" />
+                Duration: {workout.duration_minutes} mins
+              </div>
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Target className="w-4 h-4" />
+                Goal: {workout.goal}
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
     </div>
   );
 }

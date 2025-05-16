@@ -27,51 +27,16 @@ import {
   type ChartConfig,
 } from '@/components/ui/chart';
 
-// 🔹 Dummy chart data (replace with fetched data later)
-const weightData = [
-  { date: 'Jan', weight: 65 },
-  { date: 'Feb', weight: 68.5 },
-  { date: 'Mar', weight: 63 },
-  { date: 'Apr', weight: 55 },
-  { date: 'May', weight: 53 },
-  { date: 'Jun', weight: 50 },
-  { date: 'Jul', weight: 48 },
-  { date: 'Aug', weight: 47.2 },
-  { date: 'Sep', weight: 47 },
-  { date: 'Oct', weight: 46 },
-  { date: 'Nov', weight: 45 },
-  { date: 'Dec', weight: 40 },
-];
 
-const caloriesData = [
-  { date: 'Jan', calories: 1200 },
-  { date: 'Feb', calories: 1350 },
-  { date: 'Mar', calories: 1100 },
-  { date: 'Apr', calories: 1500 },
-  { date: 'May', calories: 1425 },
-  { date: 'Jun', calories: 1600 },
-  { date: 'Jul', calories: 1750 },
-  { date: 'Aug', calories: 1680 },
-  { date: 'Sep', calories: 1700 },
-  { date: 'Oct', calories: 1800 },
-  { date: 'Nov', calories: 1850 },
-  { date: 'Dec', calories: 1900 },
-];
-
-const workoutData = [
-  { date: 'Jan', minutes: 100 },
-  { date: 'Feb', minutes: 130 },
-  { date: 'Mar', minutes: 90 },
-  { date: 'Apr', minutes: 150 },
-  { date: 'May', minutes: 140 },
-  { date: 'Jun', minutes: 160 },
-  { date: 'Jul', minutes: 200 },
-  { date: 'Aug', minutes: 180 },
-  { date: 'Sep', minutes: 170 },
-  { date: 'Oct', minutes: 185 },
-  { date: 'Nov', minutes: 190 },
-  { date: 'Dec', minutes: 210 },
-];
+function renameValueKey(
+  data: { date: string; value: number }[] = [],
+  newKey: string
+) {
+  return data.map(({ date, value }) => ({
+    date,
+    [newKey]: value,
+  }));
+}
 
 const chartConfig = {
   weight: {
@@ -88,7 +53,28 @@ const chartConfig = {
   },
 } satisfies ChartConfig;
 
-export function ProgressChart() {
+interface Props {
+  progressData: {
+    data:{calories: { date: string; value: number }[];
+    weight: { date: string; value: number }[];
+    workout: { date: string; value: number }[];}
+  },
+  isLoading?: boolean;
+}
+
+export function ProgressChart({ progressData, isLoading }: Props) {
+
+  if (isLoading) return <>loading ...</>
+
+  const { calories, weight, workout } = progressData.data;
+
+  const weightChart = renameValueKey(weight, 'weight');
+  const caloriesChart = renameValueKey(calories, 'calories');
+  const workoutChart = renameValueKey(workout, 'minutes');
+
+  console.log('Progress Data:', progressData.data);
+  
+
   return (
     <div className="flex gap-6 items-stretch">
       {/* Weight Chart */}
@@ -103,7 +89,7 @@ export function ProgressChart() {
           <CardContent>
             <ChartContainer config={chartConfig}>
               <AreaChart
-                data={weightData}
+                data={weightChart}
                 margin={{ left: 12, right: 12 }}
                 width={600}
                 height={200}
@@ -111,6 +97,7 @@ export function ProgressChart() {
                 <CartesianGrid vertical={false} />
                 <XAxis
                   dataKey="date"
+                  tickFormatter={(value) => value.slice(0, 2)}
                   tickLine={false}
                   axisLine={false}
                   tickMargin={8}
@@ -142,7 +129,7 @@ export function ProgressChart() {
           <CardContent>
             <ChartContainer config={chartConfig}>
               <LineChart
-                data={caloriesData}
+                data={caloriesChart}
                 margin={{ left: 12, right: 12 }}
                 width={600}
                 height={200}
@@ -150,6 +137,7 @@ export function ProgressChart() {
                 <CartesianGrid vertical={false} />
                 <XAxis
                   dataKey="date"
+                  tickFormatter={(value) => value.slice(0, 2)}
                   tickLine={false}
                   axisLine={false}
                   tickMargin={8}
@@ -181,7 +169,7 @@ export function ProgressChart() {
           <CardContent>
             <ChartContainer config={chartConfig}>
               <BarChart
-                data={workoutData}
+                data={workoutChart}
                 margin={{ left: 12, right: 12 }}
                 width={600}
                 height={200}
@@ -189,6 +177,7 @@ export function ProgressChart() {
                 <CartesianGrid vertical={false} />
                 <XAxis
                   dataKey="date"
+                  tickFormatter={(value) => value.slice(0, 2)}
                   tickLine={false}
                   axisLine={false}
                   tickMargin={8}
