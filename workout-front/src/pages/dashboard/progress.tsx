@@ -34,6 +34,20 @@ export default function ProgressPage() {
     staleTime: 5 * 60 * 1000,
   });
 
+  const {
+    data: progressData,
+    isLoading: isProgressLoading,
+  } = useQuery({
+    queryKey: ['userProgress', userId],
+    queryFn: async () => {
+      if (!userId) return null;
+      const res = await client.get(`health/user-progress/${userId}?period=week`);
+      return res.data; // contains { calories: [...], weight: [...], workout: [...] }
+    },
+    enabled: !!userId,
+    staleTime: 5 * 60 * 1000,
+  });
+
   const createHealthRecord = useMutation({
     mutationFn: async (data: { user_id: string; height?: number; weight?: number }) => {
       const response = await client.post('/health/health', data);
@@ -84,7 +98,7 @@ export default function ProgressPage() {
             weight={healthData?.weight ?? 65}
             bmi={healthData?.bmi ?? 22.5}
           />
-          <ProgressChart />
+          <ProgressChart progressData={progressData} isLoading={isProgressLoading} />
         </>
       )}
     </div>
