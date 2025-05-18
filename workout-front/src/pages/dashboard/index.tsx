@@ -101,7 +101,7 @@ function DashboardPage() {
           </CardHeader>
           <CardContent>
             <div className="space-y-1">
-              <p className="text-3xl font-semibold">{progressData?.data.workout?.length || 0}</p>
+              <p className="text-3xl font-semibold">{progressData?.data.workout?.reduce((sum, e) => sum + e.value, 0) || 0}</p>
               <p className="text-sm text-muted-foreground">completed this week</p>
             </div>
           </CardContent>
